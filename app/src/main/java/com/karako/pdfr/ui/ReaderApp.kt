@@ -1122,7 +1122,10 @@ private fun NormalizeDialog(
                     style = MaterialTheme.typography.bodyMedium,
                 )
 
-                NormalizeSection(stringResource(R.string.normalize_section_streams))
+                NormalizeSection(
+                    stringResource(R.string.normalize_section_streams),
+                    showDivider = false,
+                )
                 NormalizeOption(
                     title = stringResource(R.string.normalize_compress_streams),
                     description = stringResource(R.string.normalize_compress_streams_desc),
@@ -1158,7 +1161,9 @@ private fun NormalizeDialog(
                 ValueTextField(
                     value = qualityText,
                     onValueChange = ::updateQuality,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 4.dp),
                     enabled = options.optimizeImages,
                     singleLine = true,
                     label = { Text(stringResource(R.string.normalize_jpeg_quality)) },
@@ -1216,6 +1221,8 @@ private fun NormalizeDialog(
                     onCheckedChange = { options = options.copy(pdfA = it) },
                 )
 
+                Spacer(Modifier.height(12.dp))
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 Spacer(Modifier.height(8.dp))
                 Text(
                     text = stringResource(R.string.rewrite_replace_note),
@@ -1242,11 +1249,15 @@ private fun NormalizeDialog(
 }
 
 @Composable
-private fun NormalizeSection(title: String) {
+private fun NormalizeSection(title: String, showDivider: Boolean = true) {
+    if (showDivider) {
+        Spacer(Modifier.height(10.dp))
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    }
     Text(
         text = title,
         style = MaterialTheme.typography.titleSmall,
-        modifier = Modifier.padding(top = 14.dp, bottom = 2.dp),
+        modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
     )
 }
 
@@ -1258,7 +1269,9 @@ private fun NormalizeOption(
     onCheckedChange: (Boolean) -> Unit,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Checkbox(checked = checked, onCheckedChange = onCheckedChange)
