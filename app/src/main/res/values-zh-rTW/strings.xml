@@ -96,6 +96,7 @@
     <string name="ok">確定</string>
     <string name="pick_date">日期</string>
     <string name="pick_time">時間</string>
+    <string name="pick_now">現在</string>
     <string name="clear_value">清除</string>
     <string name="time_picker_title">選擇時間</string>
     <string name="date_invalid">請使用 yyyy-MM-ddThh:mm:ss。</string>
@@ -192,6 +193,7 @@
     <string name="page_size_points">%1$s x %2$s pt</string>
     <string name="page_size_error">請輸入不超過 14400 pt（約 5080 mm）的正數大小。</string>
     <string name="page_size_apply">設定大小</string>
+    <string name="page_size_reset">重設為目前大小</string>
     <string name="page_size_done">已建立具有新頁面大小的 PDF。</string>
     <plurals name="page_size_selected">
         <item quantity="one">正在調整 %1$d 頁的大小</item>

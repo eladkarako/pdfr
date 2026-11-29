@@ -1,4 +1,4 @@
-package com.karako.pdfr.data
+﻿package com.karako.pdfr.data
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -12,8 +12,8 @@ class PageSizeTest {
     @Test
     fun a4IsTheExpectedNumberOfPoints() {
         // A4 is 210 x 297 mm, and one inch is 25.4 mm / 72 pt.
-        assertEquals(595.28f, IsoPaperSize.A4.widthPt, tolerance)
-        assertEquals(841.89f, IsoPaperSize.A4.heightPt, tolerance)
+        assertEquals(595.28f, PaperSize.A4.widthPt, tolerance)
+        assertEquals(841.89f, PaperSize.A4.heightPt, tolerance)
     }
 
     @Test
@@ -91,21 +91,47 @@ class PageSizeTest {
     fun isoSeriesGrowFromA10ToA0() {
         // Each A size is the next one folded in half, so A0 must be the
         // largest and A10 the smallest of the A series.
-        assertEquals(841f, IsoPaperSize.A0.widthMm, tolerance)
-        assertEquals(1189f, IsoPaperSize.A0.heightMm, tolerance)
-        assertEquals(26f, IsoPaperSize.A10.widthMm, tolerance)
-        assertEquals(37f, IsoPaperSize.A10.heightMm, tolerance)
+        assertEquals(841f, PaperSize.A0.widthMm, tolerance)
+        assertEquals(1189f, PaperSize.A0.heightMm, tolerance)
+        assertEquals(26f, PaperSize.A10.widthMm, tolerance)
+        assertEquals(37f, PaperSize.A10.heightMm, tolerance)
 
-        val aWidths = IsoPaperSize.entries
-            .filter { it.name.startsWith("A") }
+        val aWidths = PaperSize.entries
+            .filter { it.name.matches(Regex("A\\d+")) }
             .map { it.widthMm }
-        assertEquals(IsoPaperSize.A0.widthMm, aWidths.maxOrNull()!!, tolerance)
-        assertEquals(IsoPaperSize.A10.widthMm, aWidths.minOrNull()!!, tolerance)
+        assertEquals(PaperSize.A0.widthMm, aWidths.maxOrNull()!!, tolerance)
+        assertEquals(PaperSize.A10.widthMm, aWidths.minOrNull()!!, tolerance)
     }
 
     @Test
-    fun allIsoSizesArePortrait() {
-        for (paper in IsoPaperSize.entries) {
+    fun northAmericanSizesAreAvailable() {
+        assertEquals(215.9f, PaperSize.LETTER.widthMm, tolerance)
+        assertEquals(279.4f, PaperSize.LETTER.heightMm, tolerance)
+        assertEquals(215.9f, PaperSize.LEGAL.widthMm, tolerance)
+        assertEquals(355.6f, PaperSize.LEGAL.heightMm, tolerance)
+    }
+
+    @Test
+    fun paperForMatchesOnlyTheSameOrientation() {
+        assertEquals(PaperSize.A4, PageSize.paperFor(PaperSize.A4.widthPt, PaperSize.A4.heightPt))
+        assertNull(PageSize.paperFor(PaperSize.A4.heightPt, PaperSize.A4.widthPt))
+        assertEquals(
+            PaperSize.LEDGER,
+            PageSize.paperFor(PaperSize.LEDGER.widthPt, PaperSize.LEDGER.heightPt),
+        )
+        assertNull(PageSize.paperFor(100f, 200f))
+    }
+
+    @Test
+    fun allPaperSizesArePortraitExceptLedger() {
+        for (paper in PaperSize.entries) {
+            if (paper == PaperSize.LEDGER) {
+                assertTrue(
+                    "Ledger should be landscape",
+                    paper.widthMm > paper.heightMm,
+                )
+                continue
+            }
             assertTrue(
                 "${paper.name} should be portrait",
                 paper.heightMm > paper.widthMm,
@@ -113,3 +139,4 @@ class PageSizeTest {
         }
     }
 }
+

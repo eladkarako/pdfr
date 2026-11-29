@@ -96,6 +96,7 @@
     <string name="ok">ठीक है</string>
     <string name="pick_date">तिथि</string>
     <string name="pick_time">समय</string>
+    <string name="pick_now">अभी</string>
     <string name="clear_value">साफ़ करें</string>
     <string name="time_picker_title">समय चुनें</string>
     <string name="date_invalid">yyyy-MM-ddThh:mm:ss का उपयोग करें।</string>
@@ -192,6 +193,7 @@
     <string name="page_size_points">%1$s x %2$s pt</string>
     <string name="page_size_error">14400 pt (लगभग 5080 mm) तक धनात्मक आकार दर्ज करें।</string>
     <string name="page_size_apply">आकार सेट करें</string>
+    <string name="page_size_reset">वर्तमान आकार पर लौटाएँ</string>
     <string name="page_size_done">नए पृष्ठ आकार वाला PDF बनाया गया।</string>
     <plurals name="page_size_selected">
         <item quantity="one">%1$d पृष्ठ का आकार बदला जा रहा है</item>

@@ -96,6 +96,7 @@
     <string name="ok">OK</string>
     <string name="pick_date">日付</string>
     <string name="pick_time">時刻</string>
+    <string name="pick_now">現在</string>
     <string name="clear_value">消去</string>
     <string name="time_picker_title">時刻を選択</string>
     <string name="date_invalid">yyyy-MM-ddThh:mm:ss の形式で入力してください。</string>
@@ -192,6 +193,7 @@
     <string name="page_size_points">%1$s x %2$s pt</string>
     <string name="page_size_error">14400 pt（約5080 mm）までの正のサイズを入力してください。</string>
     <string name="page_size_apply">サイズを設定</string>
+    <string name="page_size_reset">現在のサイズに戻す</string>
     <string name="page_size_done">新しいページサイズのPDFを作成しました。</string>
     <plurals name="page_size_selected">
         <item quantity="one">%1$d ページのサイズを変更中</item>

@@ -25,12 +25,11 @@ enum class PageSizeUnit(val suffix: String, val pointsPerUnit: Float) {
 }
 
 /**
- * ISO 216 A, B and C paper sizes in millimetres.
- *
- * The C series is the envelope series; it is included because it is the other
- * ISO size most documents are compared against.
+ * Paper sizes in millimetres: the ISO 216 A, B and C series plus the common
+ * North American, ANSI and ARCH sheets. Entries are portrait unless their
+ * name says otherwise (Ledger is the landscape tabloid).
  */
-enum class IsoPaperSize(val widthMm: Float, val heightMm: Float) {
+enum class PaperSize(val widthMm: Float, val heightMm: Float) {
     A0(841f, 1189f),
     A1(594f, 841f),
     A2(420f, 594f),
@@ -64,6 +63,21 @@ enum class IsoPaperSize(val widthMm: Float, val heightMm: Float) {
     C8(57f, 81f),
     C9(40f, 57f),
     C10(28f, 40f),
+    LETTER(215.9f, 279.4f),
+    LEGAL(215.9f, 355.6f),
+    TABLOID(279.4f, 431.8f),
+    LEDGER(431.8f, 279.4f),
+    EXECUTIVE(184.15f, 266.7f),
+    STATEMENT(139.7f, 215.9f),
+    ANSI_C(431.8f, 558.8f),
+    ANSI_D(558.8f, 863.6f),
+    ANSI_E(863.6f, 1117.6f),
+    ARCH_A(228.6f, 304.8f),
+    ARCH_B(304.8f, 457.2f),
+    ARCH_C(457.2f, 609.6f),
+    ARCH_D(609.6f, 914.4f),
+    ARCH_E(762f, 1066.8f),
+    ARCH_E1(762f, 1092.2f),
     ;
 
     val widthPt: Float get() = PageSizeUnit.MILLIMETERS.toPoints(widthMm)
@@ -117,4 +131,15 @@ object PageSize {
     /** Formats a size in points for the dialog summary. */
     fun describe(widthPt: Float, heightPt: Float): String =
         "${format(widthPt)} x ${format(heightPt)} pt"
+
+    /**
+     * Returns the paper that matches [widthPt] x [heightPt] in the same
+     * orientation, or null when the size is custom. A one-point tolerance
+     * absorbs the rounding of a page box that was itself set from a paper.
+     */
+    fun paperFor(widthPt: Float, heightPt: Float): PaperSize? =
+        PaperSize.entries.firstOrNull { paper ->
+            kotlin.math.abs(paper.widthPt - widthPt) <= 1f &&
+                kotlin.math.abs(paper.heightPt - heightPt) <= 1f
+        }
 }

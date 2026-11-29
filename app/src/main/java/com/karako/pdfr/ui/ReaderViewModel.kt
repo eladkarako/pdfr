@@ -416,6 +416,15 @@ class ReaderViewModel(
     }
 
     /**
+     * Size of the page the reader is showing, in points, for the page-size
+     * dialog. Null when no document is open or the page cannot be measured.
+     */
+    suspend fun currentPageSize(): Pair<Float, Float>? {
+        val bounds = pageBounds(currentPage) ?: return null
+        return bounds.width to bounds.height
+    }
+
+    /**
      * Opens the page's text menu without selecting anything. Called on a
      * long-press: the reader decides whether to select the whole page.
      */

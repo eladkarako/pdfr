@@ -31,22 +31,27 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.karako.pdfr.R
-import com.karako.pdfr.data.IsoPaperSize
 import com.karako.pdfr.data.PageRanges
 import com.karako.pdfr.data.PageSize
 import com.karako.pdfr.data.PageSizeUnit
+import com.karako.pdfr.data.PaperSize
 
 /**
  * Chooses a new page size for the listed pages.
  *
- * The paper list covers the ISO A, B and C series; editing either dimension
- * switches the dialog to a custom size. The page box is expressed in points,
- * so millimetres, centimetres, inches, CSS pixels and 12 pt `em` units all
- * resolve to the same value on every screen.
+ * The paper list covers the ISO A, B and C series and the common North
+ * American, ANSI and ARCH sheets; editing either dimension switches the dialog
+ * to a custom size. When [currentWidthPt] and [currentHeightPt] describe the
+ * page the reader is showing, the fields start from that size and a **Reset**
+ * button returns to it without closing the dialog. The page box is expressed
+ * in points, so millimetres, centimetres, inches, CSS pixels and 12 pt `em`
+ * units all resolve to the same value on every screen.
  */
 @Composable
 internal fun PageSizeDialog(
     pageCount: Int,
+    currentWidthPt: Float?,
+    currentHeightPt: Float?,
     onDismiss: () -> Unit,
     onApply: (IntArray, Float, Float) -> Unit,
 ) {
@@ -55,12 +60,15 @@ internal fun PageSizeDialog(
     }
     var unitName by rememberSaveable { mutableStateOf(PageSizeUnit.MILLIMETERS.name) }
     val unit = PageSizeUnit.valueOf(unitName)
-    var paperName by rememberSaveable { mutableStateOf(IsoPaperSize.A4.name) }
+    val seedWidthPt = currentWidthPt ?: PaperSize.A4.widthPt
+    val seedHeightPt = currentHeightPt ?: PaperSize.A4.heightPt
+    val seedPaperName = PageSize.paperFor(seedWidthPt, seedHeightPt)?.name.orEmpty()
+    var paperName by rememberSaveable { mutableStateOf(seedPaperName) }
     var widthText by rememberSaveable {
-        mutableStateOf(PageSize.format(PageSizeUnit.MILLIMETERS.fromPoints(IsoPaperSize.A4.widthPt)))
+        mutableStateOf(PageSize.format(PageSizeUnit.MILLIMETERS.fromPoints(seedWidthPt)))
     }
     var heightText by rememberSaveable {
-        mutableStateOf(PageSize.format(PageSizeUnit.MILLIMETERS.fromPoints(IsoPaperSize.A4.heightPt)))
+        mutableStateOf(PageSize.format(PageSizeUnit.MILLIMETERS.fromPoints(seedHeightPt)))
     }
     var paperMenuOpen by remember { mutableStateOf(false) }
     var unitMenuOpen by remember { mutableStateOf(false) }
@@ -78,7 +86,7 @@ internal fun PageSizeDialog(
         pages?.takeIf { it.isNotEmpty() }?.let { onApply(it, w, h) }
     }
 
-    fun selectPaper(paper: IsoPaperSize) {
+    fun selectPaper(paper: PaperSize) {
         paperName = paper.name
         widthText = PageSize.format(unit.fromPoints(paper.widthPt))
         heightText = PageSize.format(unit.fromPoints(paper.heightPt))
@@ -93,6 +101,12 @@ internal fun PageSizeDialog(
             heightText = PageSize.format(next.fromPoints(unit.toPoints(it)))
         }
         unitName = next.name
+    }
+
+    fun reset() {
+        paperName = seedPaperName
+        widthText = PageSize.format(unit.fromPoints(seedWidthPt))
+        heightText = PageSize.format(unit.fromPoints(seedHeightPt))
     }
 
     AlertDialog(
@@ -164,7 +178,7 @@ internal fun PageSizeDialog(
                                 paperName = ""
                             },
                         )
-                        IsoPaperSize.entries.forEach { paper ->
+                        PaperSize.entries.forEach { paper ->
                             DropdownMenuItem(
                                 text = { Text(paper.name) },
                                 onClick = {
@@ -248,6 +262,10 @@ internal fun PageSizeDialog(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
                     )
+                }
+                Spacer(Modifier.height(8.dp))
+                ClassicButton(onClick = ::reset) {
+                    Text(stringResource(R.string.page_size_reset))
                 }
                 Spacer(Modifier.height(8.dp))
                 Text(

@@ -96,6 +96,7 @@
     <string name="ok">OK</string>
     <string name="pick_date">Date</string>
     <string name="pick_time">Heure</string>
+    <string name="pick_now">Maintenant</string>
     <string name="clear_value">Effacer</string>
     <string name="time_picker_title">Choisir l\'heure</string>
     <string name="date_invalid">Utilisez yyyy-MM-ddThh:mm:ss.</string>
@@ -192,6 +193,7 @@
     <string name="page_size_points">%1$s x %2$s pt</string>
     <string name="page_size_error">Saisissez une taille positive jusqu\'à 14400 pt (environ 5080 mm).</string>
     <string name="page_size_apply">Définir la taille</string>
+    <string name="page_size_reset">Rétablir la taille actuelle</string>
     <string name="page_size_done">PDF créé avec la nouvelle taille de page.</string>
     <plurals name="page_size_selected">
         <item quantity="one">Redimensionnement de %1$d page</item>

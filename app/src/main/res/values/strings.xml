@@ -195,6 +195,7 @@
     <string name="page_size_points">%1$s x %2$s pt</string>
     <string name="page_size_error">Enter a positive size up to 14400 pt (about 5080 mm).</string>
     <string name="page_size_apply">Set size</string>
+    <string name="page_size_reset">Reset to current size</string>
     <string name="page_size_done">Created a PDF with the new page size.</string>
     <plurals name="page_size_selected">
         <item quantity="one">Resizing %1$d page</item>

@@ -191,6 +191,7 @@ fun ReaderApp(
     var showRotateDialog by rememberSaveable { mutableStateOf(false) }
     var showNormalizeDialog by rememberSaveable { mutableStateOf(false) }
     var showPageSizeDialog by rememberSaveable { mutableStateOf(false) }
+    var pageSizeDialogSize by remember { mutableStateOf<Pair<Float, Float>?>(null) }
     var showTextSizeDialog by rememberSaveable { mutableStateOf(false) }
     var showSettingsDialog by rememberSaveable { mutableStateOf(false) }
     var zoom by rememberSaveable { mutableFloatStateOf(1f) }
@@ -564,7 +565,14 @@ fun ReaderApp(
                                                     leadingIcon = { MenuIcon(R.drawable.ic_page_size) },
                                                     onClick = {
                                                         showOverflowMenu = false
-                                                        showPageSizeDialog = true
+                                                        scope.launch {
+                                                            // Read the page the reader is
+                                                            // showing so the dialog opens on
+                                                            // that size, not on A4.
+                                                            pageSizeDialogSize =
+                                                                viewModel.currentPageSize()
+                                                            showPageSizeDialog = true
+                                                        }
                                                     },
                                                     enabled = !busy,
                                                 )
@@ -870,6 +878,8 @@ fun ReaderApp(
     ) {
         PageSizeDialog(
             pageCount = state.pageCount,
+            currentWidthPt = pageSizeDialogSize?.first,
+            currentHeightPt = pageSizeDialogSize?.second,
             onDismiss = { showPageSizeDialog = false },
             onApply = { pages, widthPt, heightPt ->
                 showPageSizeDialog = false
