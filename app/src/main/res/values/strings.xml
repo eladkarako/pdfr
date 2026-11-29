@@ -96,6 +96,7 @@
     <string name="ok">OK</string>
     <string name="pick_date">Date</string>
     <string name="pick_time">Time</string>
+    <string name="pick_now">Now</string>
     <string name="clear_value">Clear</string>
     <string name="time_picker_title">Choose time</string>
     <string name="date_invalid">Use yyyy-MM-ddThh:mm:ss.</string>

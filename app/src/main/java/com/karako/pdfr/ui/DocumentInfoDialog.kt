@@ -430,6 +430,18 @@ private fun DateTimeField(
             ) {
                 Text(stringResource(R.string.pick_time))
             }
+            ClassicButton(
+                onClick = {
+                    // A shortcut for "the value right now": the field shows the
+                    // device's local time, and the writers convert it to UTC on
+                    // save just as they do for a typed or picked value.
+                    onChange(DocumentDates.formatIso(System.currentTimeMillis()))
+                },
+                minWidth = 0.dp,
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+            ) {
+                Text(stringResource(R.string.pick_now))
+            }
             if (value.isNotEmpty()) {
                 ClassicButton(
                     onClick = { onChange("") },
