@@ -1,3 +1,5 @@
+26.11.29
+
 26.11.26
 + **Convert to PDF** replaces **Normalize** as the general PDF writer and works from any open document, not only PDFs: an image becomes one page, plain text and other reflowable formats keep the pagination and text size on screen, and PDFs can be rebuilt page by page. Pick any pages in any order, choose an optional page size with paper presets or exact units, contain or cover fitting, four margins in a page-shaped cross layout, and optional centred top/bottom titles with a date label and a page-size label on either side. The writer replays the open document with MuPDF and then runs the former Normalize switches through qpdf in one pass. Every lossless switch starts on; image optimisation is the only lossy step and starts off with JPEG quality 70. With every switch off, MuPDF's valid PDF is kept unchanged. The result replaces the current document.
 + page size is optional: it starts off for PDF and TIFF, which already have page boxes, and on for every other format, seeded from the page on screen. Off keeps each source page's own size, so mixed-size PDFs stay mixed; on forces one size and orientation for every result page.
