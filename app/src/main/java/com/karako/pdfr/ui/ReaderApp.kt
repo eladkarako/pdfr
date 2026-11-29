@@ -34,6 +34,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -54,8 +55,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -307,17 +306,23 @@ fun ReaderApp(
             // The toolbar is always visible. Outside Ready every document
             // action is disabled, so the buttons still communicate where they
             // are without pretending there is a file to act on.
-            TopAppBar(
-                title = {
+            Surface(color = MaterialTheme.colorScheme.surface) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .statusBarsPadding(),
+                ) {
                     // Share on the left; info, open and save together in the
-                    // middle; menu on the right. The title row is forced to LTR
-                    // so this order never flips in an RTL language.
+                    // middle; menu on the right. The row is forced to LTR so
+                    // this order never flips in an RTL language.
                     CompositionLocalProvider(
                         LocalLayoutDirection provides LayoutDirection.Ltr,
                     ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .height(64.dp)
+                                .padding(horizontal = 4.dp)
                                 .clearFocusOnPress(focusManager),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
@@ -720,11 +725,8 @@ fun ReaderApp(
                             }
                         }
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                ),
-            )
+                }
+            }
         },
     ) { padding ->
         Box(

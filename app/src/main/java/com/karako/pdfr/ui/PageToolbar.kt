@@ -133,8 +133,7 @@ internal fun PageToolbar(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(36.dp)
-                        .padding(horizontal = 6.dp),
+                        .height(36.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {

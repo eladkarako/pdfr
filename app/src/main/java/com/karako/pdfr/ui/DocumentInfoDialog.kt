@@ -462,6 +462,10 @@ private fun DateTimeField(
             )
             DatePickerDialog(
                 onDismissRequest = { picker = null },
+                // Keep a little air between the dialog and the screen edges;
+                // the date grid and the buttons otherwise touch the border on
+                // narrow screens.
+                modifier = Modifier.padding(horizontal = 12.dp),
                 confirmButton = {
                     ClassicButton(
                         onClick = {
@@ -482,7 +486,10 @@ private fun DateTimeField(
                     }
                 },
             ) {
-                DatePicker(state = state)
+                DatePicker(
+                    state = state,
+                    modifier = Modifier.padding(horizontal = 4.dp),
+                )
             }
         }
 
