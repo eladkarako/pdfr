@@ -1,6 +1,8 @@
 package com.karako.pdfr
 
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.view.KeyEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.core.app.ActivityScenario
@@ -14,6 +16,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.io.File
 
 /**
  * Reads the real accessibility tree of the reader.
@@ -269,6 +272,111 @@ class AccessibilityInstrumentedTest {
                 waitForNodeGone { it.text?.toString() == exitLabel },
             )
         }
+    }
+
+    /**
+     * Convert is the second way to produce a PDF, so its menu row has to be
+     * announced, enabled, large enough to touch and placed immediately below
+     * Save as. The fixture is opened through ACTION_VIEW, the same entry point
+     * a file manager uses, so the test exercises the real document state rather
+     * than an empty reader.
+     */
+    @Test
+    fun convertMenuEntryIsAnnouncedAndSitsDirectlyBelowSaveAs() {
+        AppSettings.setLanguageTag(context, AppSettings.SYSTEM_LANGUAGE)
+        val fixture = File(context.cacheDir, "convert-menu-${System.nanoTime()}.pdf")
+        TestPdfWriter.write(fixture, listOf("Convert menu fixture"))
+        val intent = Intent(context, MainActivity::class.java)
+            .setAction(Intent.ACTION_VIEW)
+            .setData(Uri.fromFile(fixture))
+
+        try {
+            ActivityScenario.launch<MainActivity>(intent).use { scenario ->
+                waitForWindowFocus(scenario)
+                Thread.sleep(500)
+                waitForAppWindow()
+
+                // The menu keeps Save as disabled until the document is ready;
+                // using it as the readiness gate avoids a race with the import.
+                val saveAsLabel = context.getString(R.string.save_as)
+                assertNotNull(
+                    "the fixture never opened",
+                    waitForNode(attempts = 100) {
+                        it.contentDescription?.toString() == saveAsLabel && it.isEnabled
+                    },
+                )
+
+                val menuLabel = context.getString(R.string.more_options)
+                val menu = findNode(waitForAppWindow()) {
+                    it.contentDescription?.toString() == menuLabel
+                }
+                assertNotNull(menu)
+                assertTrue(menu!!.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+
+                val convertLabel = context.getString(R.string.convert_to_pdf)
+                val convertText = waitForNode { it.text?.toString() == convertLabel }
+                assertNotNull("the Convert to PDF menu entry is missing", convertText)
+                val convert = clickableAncestor(convertText!!)
+                assertNotNull("Convert is not exposed as a clickable row", convert)
+                convert!!
+
+                assertTrue("Convert must stay enabled for an open document", convert.isEnabled)
+                assertTrue("Convert must stay clickable", convert.isClickable)
+                assertTrue(
+                    "Convert must stay important for accessibility",
+                    convert.isImportantForAccessibility,
+                )
+
+                val density = context.resources.displayMetrics.density
+                val convertBounds = android.graphics.Rect()
+                convert.getBoundsInScreen(convertBounds)
+                assertTrue(
+                    "the Convert target is shorter than 48dp: $convertBounds",
+                    convertBounds.height() >= 48 * density,
+                )
+
+                // Save as carries the format, for example "Save as (PDF)".
+                val saveMenuLabel = context.getString(R.string.save_as_named, "PDF")
+                val saveText = waitForNode { it.text?.toString() == saveMenuLabel }
+                assertNotNull("the Save as menu entry is missing", saveText)
+                val save = clickableAncestor(saveText!!)
+                assertNotNull("Save as is not exposed as a clickable row", save)
+                val saveBounds = android.graphics.Rect()
+                save!!.getBoundsInScreen(saveBounds)
+
+                // Rows are stacked without a gap. A different row between the
+                // two would push Convert down by at least its own height.
+                val gap = convertBounds.top - saveBounds.bottom
+                assertTrue(
+                    "Convert is not directly below Save as: gap=${gap}px, " +
+                        "save=$saveBounds, convert=$convertBounds",
+                    gap >= -density && gap <= 2 * density,
+                )
+
+                // Leave the popup closed for the next test.
+                instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+            }
+        } finally {
+            fixture.delete()
+        }
+    }
+
+    /**
+     * Walks from a menu caption to the row that owns the click action.
+     *
+     * Material's menu row and the Compose text inside it can surface as
+     * separate accessibility nodes: the caption carries the text while the
+     * clickable row is its parent. Using the parent keeps the bounds, enabled
+     * state and click target of the row that a screen reader actually selects.
+     */
+    private fun clickableAncestor(node: AccessibilityNodeInfo): AccessibilityNodeInfo? {
+        var current: AccessibilityNodeInfo? = node
+        repeat(5) {
+            val candidate = current ?: return null
+            if (candidate.isClickable) return candidate
+            current = runCatching { candidate.parent }.getOrNull()
+        }
+        return null
     }
 
     private fun waitForAppWindow(): AccessibilityNodeInfo {
