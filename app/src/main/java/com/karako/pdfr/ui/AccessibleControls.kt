@@ -4,6 +4,7 @@ import android.graphics.Paint
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
@@ -30,6 +31,8 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -40,6 +43,21 @@ import kotlin.math.roundToInt
 
 /** Touch target of a toolbar key, kept at the 48 dp accessibility minimum. */
 private val ToolbarKeyTouchSize = 48.dp
+
+/**
+ * Drops focus when the user taps an area that no control consumed.
+ *
+ * Attach this to a dialog's content container. Text fields, checkboxes and
+ * buttons consume their own presses first, so tapping them keeps the normal
+ * behaviour; a tap on empty space reaches this handler and closes the keyboard.
+ */
+@Composable
+internal fun Modifier.dismissFocusOnTapOutside(): Modifier {
+    val focusManager = LocalFocusManager.current
+    return pointerInput(Unit) {
+        detectTapGestures(onTap = { focusManager.clearFocus() })
+    }
+}
 
 /** Visible inset between the touch target and the drawn key cap. */
 private val ToolbarKeyInset = 6.dp
@@ -231,6 +249,7 @@ internal fun ClassicButton(
     val focused by interaction.collectIsFocusedAsState()
     val hovered by interaction.collectIsHoveredAsState()
     val contentColor = LocalContentColor.current
+    val focusManager = LocalFocusManager.current
 
     Box(
         modifier = modifier
@@ -241,7 +260,10 @@ internal fun ClassicButton(
                 indication = null,
                 enabled = enabled,
                 role = Role.Button,
-                onClick = onClick,
+                onClick = {
+                    focusManager.clearFocus()
+                    onClick()
+                },
             )
             .padding(horizontal = 2.dp, vertical = 5.dp)
             .classicButton(
@@ -415,10 +437,14 @@ internal fun AccessibleDropdownMenuItem(
     val hovered by interaction.collectIsHoveredAsState()
     val active = focused || hovered
     val shape = RoundedCornerShape(8.dp)
+    val focusManager = LocalFocusManager.current
 
     DropdownMenuItem(
         text = text,
-        onClick = onClick,
+        onClick = {
+            focusManager.clearFocus()
+            onClick()
+        },
         modifier = modifier
             // Same merge as the toolbar buttons: the row a D-pad lands on
             // should read out its caption, not an empty container.

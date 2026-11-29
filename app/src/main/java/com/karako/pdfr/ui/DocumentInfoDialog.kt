@@ -85,7 +85,7 @@ internal fun DocumentInfoDialog(
             tonalElevation = 6.dp,
             shadowElevation = 6.dp,
         ) {
-            Column {
+            Column(Modifier.dismissFocusOnTapOutside()) {
                 // Apply and Cancel sit above the fields, so a long metadata
                 // list never hides the action the reader came for.
                 Row(

@@ -39,7 +39,7 @@ internal fun TextSizeDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.text_size_title)) },
         text = {
-            Column {
+            Column(Modifier.dismissFocusOnTapOutside()) {
                 Text(
                     text = stringResource(R.string.text_size_value, points),
                     style = MaterialTheme.typography.titleLarge,

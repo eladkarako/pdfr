@@ -89,7 +89,8 @@ internal fun SettingsDialog(
             Column(
                 Modifier
                     .heightIn(max = dimensionResource(R.dimen.normalize_dialog_max_height))
-                    .verticalScroll(rememberScrollState()),
+                    .verticalScroll(rememberScrollState())
+                    .dismissFocusOnTapOutside(),
             ) {
                 SectionTitle(stringResource(R.string.settings_theme))
                 ThemeMode.entries.forEach { mode ->
