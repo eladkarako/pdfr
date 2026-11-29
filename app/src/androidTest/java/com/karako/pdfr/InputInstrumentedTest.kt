@@ -1,8 +1,10 @@
 package com.karako.pdfr
 
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.Rect
+import android.net.Uri
 import android.os.SystemClock
 import android.view.InputDevice
 import android.view.KeyEvent
@@ -20,6 +22,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.io.File
 import kotlin.math.abs
 
 /**
@@ -46,6 +49,10 @@ class InputInstrumentedTest {
     private val menuLabel get() = context.getString(R.string.more_options)
     private val exitLabel get() = context.getString(R.string.exit)
     private val emptyTitle get() = context.getString(R.string.empty_title)
+    private val saveAsLabel get() = context.getString(R.string.save_as)
+    private val convertLabel get() = context.getString(R.string.convert_to_pdf)
+    private val convertTitle get() = context.getString(R.string.convert_title)
+    private val convertBody get() = context.getString(R.string.convert_body)
 
     @After
     fun tearDown() {
@@ -257,6 +264,189 @@ class InputInstrumentedTest {
         }
     }
 
+    @Test
+    fun touchActivatesToolbarButtonOnReleaseNotPress() {
+        withReader { _ ->
+            val menu = findNode(waitForAppWindow()) {
+                it.contentDescription?.toString() == menuLabel
+            }
+            assertNotNull(menu)
+            val bounds = boundsOf(menu!!)
+            val x = bounds.exactCenterX()
+            val y = bounds.exactCenterY()
+            val downTime = SystemClock.uptimeMillis()
+
+            sendPointer(
+                InputDevice.SOURCE_TOUCHSCREEN,
+                MotionEvent.ACTION_DOWN,
+                downTime,
+                downTime,
+                x,
+                y,
+                pressed = true,
+            )
+            Thread.sleep(250)
+            assertNull(
+                "holding the button down already activated it",
+                waitForNode(attempts = 5) { it.text?.toString() == exitLabel },
+            )
+
+            sendPointer(
+                InputDevice.SOURCE_TOUCHSCREEN,
+                MotionEvent.ACTION_UP,
+                downTime,
+                SystemClock.uptimeMillis(),
+                x,
+                y,
+                pressed = false,
+            )
+            instrumentation.waitForIdleSync()
+            assertNotNull(
+                "releasing the button did not activate it",
+                waitForNode { it.text?.toString() == exitLabel },
+            )
+        }
+    }
+
+    @Test
+    fun keyboardActivatesToolbarButtonOnKeyUpNotKeyDown() {
+        withReader { scenario ->
+            focusOpen(scenario)
+            sendDpad(scenario, KeyEvent.KEYCODE_DPAD_RIGHT)
+            assertTrue(waitForFocus(menuLabel))
+            waitForWindowFocus(scenario)
+
+            instrumentation.sendKeySync(
+                KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ENTER),
+            )
+            Thread.sleep(250)
+            assertNull(
+                "holding Enter down already activated the button",
+                waitForNode(attempts = 5) { it.text?.toString() == exitLabel },
+            )
+
+            instrumentation.sendKeySync(
+                KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_ENTER),
+            )
+            instrumentation.waitForIdleSync()
+            assertNotNull(
+                "releasing Enter did not activate the button",
+                waitForNode { it.text?.toString() == exitLabel },
+            )
+        }
+    }
+
+    @Test
+    fun keyboardFocusRingStaysPaintedAfterKeyRelease() {
+        withReader { scenario ->
+            focusOpen(scenario)
+            sendDpad(scenario, KeyEvent.KEYCODE_DPAD_RIGHT)
+            assertTrue(waitForFocus(menuLabel))
+            Thread.sleep(200)
+
+            val menu = findNode(waitForAppWindow()) {
+                it.contentDescription?.toString() == menuLabel
+            }
+            assertNotNull(menu)
+            val bounds = boundsOf(menu!!)
+
+            // sendDpad already released the key; the ring must still be there.
+            val focused = screenshot()
+            assertEquals(
+                "the key-up moved focus off '$menuLabel'",
+                menuLabel,
+                focusedLabel(),
+            )
+
+            // Move the keyboard focus away and capture the same band again.
+            sendDpad(scenario, KeyEvent.KEYCODE_DPAD_LEFT)
+            assertTrue(waitForFocus(openLabel))
+            Thread.sleep(200)
+            val unfocused = screenshot()
+
+            val changed = ringChange(focused, unfocused, bounds)
+            assertTrue(
+                "the focus ring disappeared when the key was released " +
+                    "($changed pixels changed in the ring band)",
+                changed > 40,
+            )
+        }
+    }
+
+    /**
+     * A tap on non-interactive dialog text must close the keyboard without
+     * dismissing the dialog. The fixture is opened through ACTION_VIEW so the
+     * Convert entry is enabled, then the Pages field is focused and a body
+     * paragraph is tapped.
+     */
+    @Test
+    fun tappingOutsideAConvertFieldClearsFocusAndKeepsTheDialog() {
+        AppSettings.setLanguageTag(context, AppSettings.SYSTEM_LANGUAGE)
+        val fixture = File(context.cacheDir, "convert-focus-${System.nanoTime()}.pdf")
+        TestPdfWriter.write(fixture, listOf("Convert focus fixture"))
+        val intent = Intent(context, MainActivity::class.java)
+            .setAction(Intent.ACTION_VIEW)
+            .setData(Uri.fromFile(fixture))
+
+        try {
+            ActivityScenario.launch<MainActivity>(intent).use { scenario ->
+                waitForWindowFocus(scenario)
+                Thread.sleep(500)
+                waitForAppWindow()
+
+                assertNotNull(
+                    "the fixture never opened",
+                    waitForNode(attempts = 100) {
+                        it.contentDescription?.toString() == saveAsLabel && it.isEnabled
+                    },
+                )
+
+                val menu = findNode(waitForAppWindow()) {
+                    it.contentDescription?.toString() == menuLabel
+                }
+                assertNotNull(menu)
+                assertTrue(menu!!.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+
+                val convertText = waitForNode { it.text?.toString() == convertLabel }
+                assertNotNull("the Convert menu entry is missing", convertText)
+                val convert = clickableAncestor(convertText!!)
+                assertNotNull("Convert is not exposed as a clickable row", convert)
+                assertTrue(convert!!.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+                assertNotNull(
+                    "the Convert dialog did not open",
+                    waitForNode { it.text?.toString() == convertTitle },
+                )
+
+                // The range field holds "1" for this one-page fixture, so it is
+                // the only editable field with that value.
+                val field = waitForNode {
+                    it.isEditable && it.text?.toString() == "1"
+                }
+                assertNotNull("the Pages field is missing", field)
+                tapNode(field!!, InputDevice.SOURCE_TOUCHSCREEN)
+                assertNotNull(
+                    "the Pages field did not take input focus",
+                    waitForNode(attempts = 20) { it.isEditable && it.isFocused },
+                )
+
+                val body = waitForNode { it.text?.toString() == convertBody }
+                assertNotNull("the dialog body is missing", body)
+                tapNode(body!!, InputDevice.SOURCE_TOUCHSCREEN)
+
+                assertTrue(
+                    "tapping outside the field did not clear its focus",
+                    waitForNodeGone(attempts = 20) { it.isEditable && it.isFocused },
+                )
+                assertNotNull(
+                    "tapping outside the field closed the dialog",
+                    waitForNode { it.text?.toString() == convertTitle },
+                )
+            }
+        } finally {
+            fixture.delete()
+        }
+    }
+
     // ------------------------------------------------------------------
     // Helpers
     // ------------------------------------------------------------------
@@ -364,6 +554,21 @@ class InputInstrumentedTest {
             val child = root.getChild(index) ?: continue
             val match = findNode(child, predicate) ?: continue
             return match
+        }
+        return null
+    }
+
+    /**
+     * Walks from a menu caption to the row that owns the click action. Material
+     * can expose the caption and the clickable row as separate nodes, so the
+     * parent is what actually responds to a screen reader's click.
+     */
+    private fun clickableAncestor(node: AccessibilityNodeInfo): AccessibilityNodeInfo? {
+        var current: AccessibilityNodeInfo? = node
+        repeat(5) {
+            val candidate = current ?: return null
+            if (candidate.isClickable) return candidate
+            current = runCatching { candidate.parent }.getOrNull()
         }
         return null
     }
