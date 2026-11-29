@@ -155,7 +155,11 @@ you can choose from a standard size (ISO) for example A4, or type the length usi
 
 ### convert to PDF
 
-the general PDF writer for any document PDFr can open: PDFs, images (including TIFF and other raster formats), plain text, Markdown, HTML, EPUB and comic archives. it replays the open document into a new PDF, then optionally finishes it with `qPDF`. choose the pages, an optional page size, how the content is fitted, margins, and optional titles, the date and the page size.
+the general PDF writer for any document PDFr can open: PDFs, images (including
+TIFF and other raster formats), plain text, Markdown, HTML, EPUB and comic
+archives. it replays the open document into a new PDF, then optionally finishes
+it with `qPDF`. choose the pages, an optional page size, how the content is
+fitted, margins, and optional titles, the date and the page size.
 
 the page size starts off for PDF and TIFF, because those files already have a
 page box, and on for every other format. when it is off, each result page keeps
@@ -171,7 +175,6 @@ only lossy step. they re-compress and linearize the PDF, remove unreferenced
 resources and externalize inline images, and try to produce a compatible
 PDF/A-2b (attachments are not converted). jpeg quality only matters while
 image optimisation is on.
-
 
 </details>
 
