@@ -201,6 +201,39 @@
         <item quantity="other">%1$d ページのサイズを変更中</item>
     </plurals>
 
+    <string name="convert_to_pdf">PDF に変換…</string>
+    <string name="convert_title">PDF に変換</string>
+    <string name="convert_body">開いている任意の文書（PDF、画像、プレーンテキスト）から新しい PDF を作成し、ここで置き換えます。ページ、任意のページサイズ、余白、ラベルを選べます。以下の qpdf オプションは 1 回の処理で適用され、画像の最適化以外はすべて可逆です。</string>
+    <string name="convert_page_size_desc">オフ: 結果の各ページは元のページのサイズを保ちます。オン: すべてのページが下のサイズと向きを使用します。</string>
+    <string name="convert_page_section">ページ</string>
+    <string name="convert_layout_section">レイアウト</string>
+    <string name="convert_labels_section">ラベル</string>
+    <string name="convert_pages">含めるページ</string>
+    <string name="convert_orientation">向き</string>
+    <string name="convert_portrait">縦</string>
+    <string name="convert_landscape">横</string>
+    <string name="convert_fit">内容の合わせ方</string>
+    <string name="convert_fit_contain">全体を表示（contain）</string>
+    <string name="convert_fit_cover">ページを埋める（cover）</string>
+    <string name="convert_margins">余白（mm）</string>
+    <string name="convert_margin_top">上</string>
+    <string name="convert_margin_bottom">下</string>
+    <string name="convert_margin_left">左</string>
+    <string name="convert_margin_right">右</string>
+    <string name="convert_top_title">上部タイトル（任意）</string>
+    <string name="convert_bottom_title">下部タイトル（任意）</string>
+    <string name="convert_date">上部に日時</string>
+    <string name="convert_size">下部に用紙サイズ</string>
+    <string name="convert_label_left">左</string>
+    <string name="convert_label_right">右</string>
+    <string name="convert_note">各スイッチは 1 回の qpdf 処理で適用されます。画像最適化だけが非可逆で、JPEG 品質はそれがオンのときだけ意味を持ちます。</string>
+    <string name="convert_write">PDF を書き出す</string>
+    <string name="convert_done">PDF に変換しました。</string>
+    <string name="convert_failed">PDF を作成できませんでした。</string>
+    <plurals name="convert_selected">
+        <item quantity="one">%1$d ページを含む</item>
+        <item quantity="other">%1$d ページを含む</item>
+    </plurals>
     <string name="page_error_empty">ページ番号を入力してください（例: 1-3,7,9,3）。</string>
     <string name="page_error_empty_entry">余分なカンマを削除してください。</string>
     <string name="page_error_token">「%1$s」を読み取れません。ページ番号、範囲、e を使用してください。</string>
@@ -208,12 +241,6 @@
     <string name="page_error_reversed">範囲の終了は開始より前にできません。</string>
     <string name="page_error_too_many">その選択にはページが多すぎます。</string>
 
-    <string name="normalize">最適化…</string>
-    <string name="normalize_title">PDFを最適化</string>
-    <string name="normalize_body">選択した qpdf の最適化を、結果が有効なままになる順序で1回の処理で適用します。調整後のコピーが現在のドキュメントを置き換えます。</string>
-    <string name="normalize_apply">最適化</string>
-    <string name="normalize_done">最適化したPDFを作成しました。</string>
-    <string name="normalize_unavailable">このビルドでは qpdf を利用できません。</string>
     <string name="normalize_section_streams">ストリーム</string>
     <string name="normalize_compress_streams">ストリームを圧縮</string>
     <string name="normalize_compress_streams_desc">まだ圧縮されていないストリームを圧縮します。</string>

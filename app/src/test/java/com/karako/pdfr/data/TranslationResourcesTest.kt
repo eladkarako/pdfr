@@ -221,11 +221,8 @@ class TranslationResourcesTest {
     @Test
     fun britishEnglishUsesBritishSpellings() {
         val british = strings("values-en-rGB")
-        assertTrue(british.getValue("normalize").contains("Normalise"))
-        assertTrue(british.getValue("normalize_title").contains("Normalise"))
         assertTrue(british.getValue("normalize_linearize").contains("Linearise"))
-        assertFalse(british.getValue("normalize").contains("Normalize"))
-        assertTrue(baseStrings.getValue("normalize").contains("Normalize"))
+        assertTrue(baseStrings.getValue("normalize_linearize").contains("Linearize"))
     }
 
     @Test
@@ -369,7 +366,7 @@ class TranslationResourcesTest {
             "reorder_body",
             "rotate_pages",
             "page_size_body",
-            "normalize_body",
+            "convert_body",
             "fix_pdf",
             "rewrite_failed",
         )

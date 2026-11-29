@@ -44,7 +44,6 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -101,7 +100,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.karako.pdfr.R
 import com.karako.pdfr.data.DocumentFormats
-import com.karako.pdfr.data.NormalizeOptions
 import com.karako.pdfr.data.PageBounds
 import com.karako.pdfr.data.PageDirection
 import com.karako.pdfr.data.PageRanges
@@ -189,9 +187,10 @@ fun ReaderApp(
     var showPasswordDialog by rememberSaveable { mutableStateOf(false) }
     var showReorderDialog by rememberSaveable { mutableStateOf(false) }
     var showRotateDialog by rememberSaveable { mutableStateOf(false) }
-    var showNormalizeDialog by rememberSaveable { mutableStateOf(false) }
     var showPageSizeDialog by rememberSaveable { mutableStateOf(false) }
     var pageSizeDialogSize by remember { mutableStateOf<Pair<Float, Float>?>(null) }
+    var showConvertDialog by rememberSaveable { mutableStateOf(false) }
+    var convertDialogSize by remember { mutableStateOf<Pair<Float, Float>?>(null) }
     var showTextSizeDialog by rememberSaveable { mutableStateOf(false) }
     var showSettingsDialog by rememberSaveable { mutableStateOf(false) }
     var zoom by rememberSaveable { mutableFloatStateOf(1f) }
@@ -263,8 +262,8 @@ fun ReaderApp(
             showInfo = false
             showReorderDialog = false
             showRotateDialog = false
-            showNormalizeDialog = false
             showPageSizeDialog = false
+            showConvertDialog = false
             showTextSizeDialog = false
             viewModel.cancelInfoEdit()
         }
@@ -458,6 +457,24 @@ fun ReaderApp(
                                             },
                                             enabled = canAct,
                                         )
+                                        // Convert to PDF sits directly under
+                                        // Save as because it is the other way to
+                                        // produce a PDF from the open document.
+                                        AccessibleDropdownMenuItem(
+                                            text = { Text(stringResource(R.string.convert_to_pdf)) },
+                                            leadingIcon = { MenuIcon(R.drawable.ic_picture_as_pdf) },
+                                            onClick = {
+                                                showOverflowMenu = false
+                                                scope.launch {
+                                                    // Seed the optional page size
+                                                    // from the page on screen.
+                                                    convertDialogSize =
+                                                        viewModel.currentPageSize()
+                                                    showConvertDialog = true
+                                                }
+                                            },
+                                            enabled = canAct,
+                                        )
 
                                         // Fix PDF stays available with no document:
                                         // it opens the picker and repairs the file that
@@ -473,7 +490,7 @@ fun ReaderApp(
                                         // but do not leave a divider dangling when a
                                         // format has no further document actions.
                                         val hasDocumentActions = canFixPdf || canCopyAll ||
-                                                canPageSize ||
+                                                canPageSize || ready != null ||
                                                 ready?.reflowable == true ||
                                                 ready?.monospaceAvailable == true
                                         if (hasDocumentActions) HorizontalDivider()
@@ -556,15 +573,6 @@ fun ReaderApp(
                                                     onClick = {
                                                         showOverflowMenu = false
                                                         showRotateDialog = true
-                                                    },
-                                                    enabled = !busy,
-                                                )
-                                                AccessibleDropdownMenuItem(
-                                                    text = { Text(stringResource(R.string.normalize)) },
-                                                    leadingIcon = { MenuIcon(R.drawable.ic_tune) },
-                                                    onClick = {
-                                                        showOverflowMenu = false
-                                                        showNormalizeDialog = true
                                                     },
                                                     enabled = !busy,
                                                 )
@@ -864,16 +872,6 @@ fun ReaderApp(
         )
     }
 
-    if (showNormalizeDialog && state is ReaderState.Ready && state.info.isPdf) {
-        NormalizeDialog(
-            onDismiss = { showNormalizeDialog = false },
-            onApply = { options ->
-                showNormalizeDialog = false
-                viewModel.normalizePdf(options)
-            },
-        )
-    }
-
     if (showSettingsDialog) {
         SettingsDialog(
             themeMode = themeMode,
@@ -898,6 +896,20 @@ fun ReaderApp(
                 showPageSizeDialog = false
                 // The dialog speaks in 1-based page numbers; MuPDF is 0-based.
                 viewModel.setPageSize(IntArray(pages.size) { pages[it] - 1 }, widthPt, heightPt)
+            },
+        )
+    }
+
+    if (showConvertDialog && state is ReaderState.Ready) {
+        ConvertToPdfDialog(
+            pageCount = state.pageCount,
+            initialWidthPt = convertDialogSize?.first,
+            initialHeightPt = convertDialogSize?.second,
+            pageSizeOptional = state.info.isPageable,
+            onDismiss = { showConvertDialog = false },
+            onApply = { options ->
+                showConvertDialog = false
+                viewModel.convertToPdf(options)
             },
         )
     }
@@ -948,7 +960,7 @@ private fun ReorderPagesDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.reorder_title)) },
         text = {
-            Column {
+            Column(Modifier.dismissFocusOnTapOutside()) {
                 Text(
                     text = stringResource(R.string.reorder_body),
                     style = MaterialTheme.typography.bodyMedium,
@@ -1026,7 +1038,7 @@ private fun RotatePagesDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.rotate_title)) },
         text = {
-            Column {
+            Column(Modifier.dismissFocusOnTapOutside()) {
                 Text(
                     text = stringResource(R.string.rotate_body),
                     style = MaterialTheme.typography.bodyMedium,
@@ -1101,217 +1113,6 @@ internal fun pageRangeError(error: PageRanges.Result.Error, pageCount: Int): Str
         PageRanges.Reason.REVERSED -> stringResource(R.string.page_error_reversed)
         PageRanges.Reason.TOO_MANY -> stringResource(R.string.page_error_too_many)
     }
-
-@Composable
-private fun NormalizeDialog(
-    onDismiss: () -> Unit,
-    onApply: (NormalizeOptions) -> Unit,
-) {
-    val resources = LocalContext.current.resources
-    var options by remember {
-        mutableStateOf(NormalizeOptions.fromResources(resources))
-    }
-    var qualityText by remember {
-        mutableStateOf(options.jpegQuality.toString())
-    }
-
-    fun updateQuality(text: String) {
-        qualityText = text
-            .filter(Char::isDigit)
-            .take(NormalizeOptions.MAX_JPEG_QUALITY.toString().length)
-        qualityText.toIntOrNull()?.let { quality ->
-            options = options.copy(jpegQuality = quality)
-        }
-    }
-
-    val quality = qualityText.toIntOrNull()
-    val qualityValid = quality != null &&
-            quality in NormalizeOptions.MIN_JPEG_QUALITY..NormalizeOptions.MAX_JPEG_QUALITY
-    val needsQuality = options.optimizeImages
-    val canApply = options.hasWork && (!needsQuality || qualityValid)
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.normalize_title)) },
-        text = {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(max = dimensionResource(R.dimen.normalize_dialog_max_height))
-                    .verticalScroll(rememberScrollState()),
-            ) {
-                Text(
-                    text = stringResource(R.string.normalize_body),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-
-                NormalizeSection(
-                    stringResource(R.string.normalize_section_streams),
-                    showDivider = false,
-                )
-                NormalizeOption(
-                    title = stringResource(R.string.normalize_compress_streams),
-                    description = stringResource(R.string.normalize_compress_streams_desc),
-                    checked = options.compressStreams,
-                    onCheckedChange = { options = options.copy(compressStreams = it) },
-                )
-                NormalizeOption(
-                    title = stringResource(R.string.normalize_decode_all),
-                    description = stringResource(R.string.normalize_decode_all_desc),
-                    checked = options.decodeAllStreams,
-                    onCheckedChange = { options = options.copy(decodeAllStreams = it) },
-                )
-                NormalizeOption(
-                    title = stringResource(R.string.normalize_recompress_flate),
-                    description = stringResource(R.string.normalize_recompress_flate_desc),
-                    checked = options.recompressFlate,
-                    onCheckedChange = { options = options.copy(recompressFlate = it) },
-                )
-                NormalizeOption(
-                    title = stringResource(R.string.normalize_compression_level),
-                    description = stringResource(R.string.normalize_compression_level_desc),
-                    checked = options.compressionLevel9,
-                    onCheckedChange = { options = options.copy(compressionLevel9 = it) },
-                )
-
-                NormalizeSection(stringResource(R.string.normalize_section_images))
-                NormalizeOption(
-                    title = stringResource(R.string.normalize_optimize_images),
-                    description = stringResource(R.string.normalize_optimize_images_desc),
-                    checked = options.optimizeImages,
-                    onCheckedChange = { options = options.copy(optimizeImages = it) },
-                )
-                ValueTextField(
-                    value = qualityText,
-                    onValueChange = ::updateQuality,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 4.dp),
-                    enabled = options.optimizeImages,
-                    singleLine = true,
-                    label = { Text(stringResource(R.string.normalize_jpeg_quality)) },
-                    isError = needsQuality && !qualityValid,
-                    supportingText = {
-                        Text(
-                            if (needsQuality && !qualityValid) {
-                                stringResource(R.string.normalize_quality_error)
-                            } else {
-                                stringResource(R.string.normalize_jpeg_quality_desc)
-                            },
-                        )
-                    },
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Number,
-                        imeAction = ImeAction.Done,
-                    ),
-                )
-
-                NormalizeSection(stringResource(R.string.normalize_section_structure))
-                NormalizeOption(
-                    title = stringResource(R.string.normalize_newline),
-                    description = stringResource(R.string.normalize_newline_desc),
-                    checked = options.newlineBeforeEndstream,
-                    onCheckedChange = { options = options.copy(newlineBeforeEndstream = it) },
-                )
-                NormalizeOption(
-                    title = stringResource(R.string.normalize_remove_resources),
-                    description = stringResource(R.string.normalize_remove_resources_desc),
-                    checked = options.removeUnreferencedResources,
-                    onCheckedChange = {
-                        options = options.copy(removeUnreferencedResources = it)
-                    },
-                )
-                NormalizeOption(
-                    title = stringResource(R.string.normalize_externalize_images),
-                    description = stringResource(R.string.normalize_externalize_images_desc),
-                    checked = options.externalizeInlineImages,
-                    onCheckedChange = {
-                        options = options.copy(externalizeInlineImages = it)
-                    },
-                )
-
-                NormalizeSection(stringResource(R.string.normalize_section_output))
-                NormalizeOption(
-                    title = stringResource(R.string.normalize_linearize),
-                    description = stringResource(R.string.normalize_linearize_desc),
-                    checked = options.linearize,
-                    onCheckedChange = { options = options.copy(linearize = it) },
-                )
-                NormalizeOption(
-                    title = stringResource(R.string.normalize_pdfa),
-                    description = stringResource(R.string.normalize_pdfa_desc),
-                    checked = options.pdfA,
-                    onCheckedChange = { options = options.copy(pdfA = it) },
-                )
-
-                Spacer(Modifier.height(12.dp))
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    text = stringResource(R.string.rewrite_replace_note),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        },
-        confirmButton = {
-            ClassicButton(
-                onClick = { onApply(options) },
-                enabled = canApply,
-                default = true,
-            ) {
-                Text(stringResource(R.string.normalize_apply))
-            }
-        },
-        dismissButton = {
-            ClassicButton(onClick = onDismiss) {
-                Text(stringResource(R.string.cancel))
-            }
-        },
-    )
-}
-
-@Composable
-private fun NormalizeSection(title: String, showDivider: Boolean = true) {
-    if (showDivider) {
-        Spacer(Modifier.height(10.dp))
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-    }
-    Text(
-        text = title,
-        style = MaterialTheme.typography.titleSmall,
-        modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
-    )
-}
-
-@Composable
-private fun NormalizeOption(
-    title: String,
-    description: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Checkbox(checked = checked, onCheckedChange = onCheckedChange)
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .padding(start = 4.dp),
-        ) {
-            Text(text = title, style = MaterialTheme.typography.bodyMedium)
-            Text(
-                text = description,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-}
 
 @Composable
 private fun DocumentReader(
@@ -2078,7 +1879,7 @@ private fun PasswordDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.password_title)) },
         text = {
-            Column {
+            Column(Modifier.dismissFocusOnTapOutside()) {
                 Text(
                     text = stringResource(R.string.password_body, displayName),
                     style = MaterialTheme.typography.bodyMedium,
@@ -2132,7 +1933,7 @@ private fun OwnerPasswordDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.owner_password_title)) },
         text = {
-            Column {
+            Column(Modifier.dismissFocusOnTapOutside()) {
                 Text(
                     text = stringResource(R.string.owner_password_body, displayName),
                     style = MaterialTheme.typography.bodyMedium,

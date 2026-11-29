@@ -201,6 +201,39 @@
         <item quantity="other">משנה גודל של %1$d עמודים</item>
     </plurals>
 
+    <string name="convert_to_pdf">המרה ל-PDF…</string>
+    <string name="convert_title">המרה ל-PDF</string>
+    <string name="convert_body">צור PDF חדש מכל מסמך פתוח — PDF, תמונה או טקסט רגיל — והחלף אותו כאן. בחר עמודים, גודל עמוד אופציונלי, שוליים ותוויות. אפשרויות qpdf שלמטה מוחלות במעבר אחד; כולן ללא אובדן למעט מיטוב תמונות.</string>
+    <string name="convert_page_size_desc">כבוי: כל עמוד בתוצאה שומר על גודל עמוד המקור שלו. פועל: כל העמודים משתמשים בגודל ובכיוון שלמטה.</string>
+    <string name="convert_page_section">עמוד</string>
+    <string name="convert_layout_section">פריסה</string>
+    <string name="convert_labels_section">תוויות</string>
+    <string name="convert_pages">עמודים לכלול</string>
+    <string name="convert_orientation">כיוון</string>
+    <string name="convert_portrait">לאורך</string>
+    <string name="convert_landscape">לרוחב</string>
+    <string name="convert_fit">התאמת תוכן</string>
+    <string name="convert_fit_contain">הכלה (הצג הכול)</string>
+    <string name="convert_fit_cover">כיסוי (מלא את העמוד)</string>
+    <string name="convert_margins">שוליים (מ״מ)</string>
+    <string name="convert_margin_top">למעלה</string>
+    <string name="convert_margin_bottom">למטה</string>
+    <string name="convert_margin_left">שמאל</string>
+    <string name="convert_margin_right">ימין</string>
+    <string name="convert_top_title">כותרת עליונה (אופציונלי)</string>
+    <string name="convert_bottom_title">כותרת תחתונה (אופציונלי)</string>
+    <string name="convert_date">תאריך ושעה למעלה</string>
+    <string name="convert_size">גודל עמוד למטה</string>
+    <string name="convert_label_left">שמאל</string>
+    <string name="convert_label_right">ימין</string>
+    <string name="convert_note">כל מתג מוחל במעבר qpdf אחד. מיטוב תמונות הוא השלב היחיד עם אובדן, ואיכות JPEG משנה רק כשהוא פועל.</string>
+    <string name="convert_write">כתוב PDF</string>
+    <string name="convert_done">הומר ל-PDF.</string>
+    <string name="convert_failed">לא ניתן ליצור PDF.</string>
+    <plurals name="convert_selected">
+        <item quantity="one">כולל %1$d עמוד</item>
+        <item quantity="other">כולל %1$d עמודים</item>
+    </plurals>
     <string name="page_error_empty">הזינו מספרי עמודים, לדוגמה 1-3,7,9,3.</string>
     <string name="page_error_empty_entry">הסירו את הפסיק המיותר.</string>
     <string name="page_error_token">לא ניתן לקרוא את „%1$s”. השתמשו במספרי עמודים, טווחים ו-e.</string>
@@ -208,12 +241,6 @@
     <string name="page_error_reversed">טווח לא יכול להסתיים לפני שהוא מתחיל.</string>
     <string name="page_error_too_many">הבחירה הזו מכילה יותר מדי עמודים.</string>
 
-    <string name="normalize">נרמול…</string>
-    <string name="normalize_title">נרמול PDF</string>
-    <string name="normalize_body">מחיל את אופטימיזציות qpdf שנבחרו במעבר אחד, בסדר ששומר על תוצאה תקינה. העותק המותאם מחליף את המסמך הנוכחי.</string>
-    <string name="normalize_apply">נרמול</string>
-    <string name="normalize_done">נוצר PDF מנורמל.</string>
-    <string name="normalize_unavailable">qpdf אינו זמין בגרסה הזו.</string>
     <string name="normalize_section_streams">זרמים</string>
     <string name="normalize_compress_streams">דחיסת זרמים</string>
     <string name="normalize_compress_streams_desc">דחוס זרמים שאינם דחוסים כבר.</string>

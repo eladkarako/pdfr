@@ -151,7 +151,7 @@ class LanguageResourcesInstrumentedTest {
     @Test
     fun britishEnglishUsesBritishSpellings() {
         val wrapped = wrappedFor("en-GB")
-        assertEquals("Normalise…", wrapped.getString(R.string.normalize))
+        assertEquals("Linearise", wrapped.getString(R.string.normalize_linearize))
         assertEquals("Close", wrapped.getString(R.string.close))
     }
 

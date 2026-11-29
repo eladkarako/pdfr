@@ -20,10 +20,10 @@ import com.karako.pdfr.data.MetadataSidecar
 import com.karako.pdfr.data.MuPdf
 import com.karako.pdfr.data.MuPdfConfig
 import com.karako.pdfr.data.MuPdfDocument
-import com.karako.pdfr.data.NormalizeOptions
 import com.karako.pdfr.data.PageBounds
 import com.karako.pdfr.data.PageSize
 import com.karako.pdfr.data.PageSizeTarget
+import com.karako.pdfr.data.PdfWriteOptions
 import com.karako.pdfr.data.PlainText
 import com.karako.pdfr.data.Qpdf
 import com.karako.pdfr.data.QpdfMessages
@@ -1012,27 +1012,6 @@ class ReaderViewModel(
     }
 
     /**
-     * Runs qpdf's Normalize transformations on the current PDF.
-     *
-     * All selected options are applied in one qpdf pass, so the output is
-     * never written and reopened between steps. PDF/A is the only extra
-     * pass; it is folded into the same writer call by the native bridge.
-     */
-    fun normalizePdf(options: NormalizeOptions) {
-        val ready = _state.value as? ReaderState.Ready ?: return
-        if (!ready.info.isPdf) return
-        if (!options.canApply) return
-
-        rewrite(
-            ready,
-            pages = null,
-            rotate = null,
-            kind = RewriteKind.NORMALIZE,
-            normalizeOptions = options,
-        )
-    }
-
-    /**
      * Rewrites the current PDF through qpdf's QDF repair cycle, fixing stream
      * lengths and the cross-reference table.
      */
@@ -1066,6 +1045,114 @@ class ReaderViewModel(
             kind = RewriteKind.PAGE_SIZE,
             pageSize = PageSizeTarget(widthPt, heightPt, pageIndices.copyOf()),
         )
+    }
+
+    /**
+     * Writes the open document as a new PDF and replaces the reader with it.
+     *
+     * The page content is replayed into a fresh PDF by MuPDF, then finished by
+     * qpdf with the implicit lossless normalization. qpdf is preferred but its
+     * absence is not fatal: the MuPDF output is a valid PDF and is kept.
+     */
+    fun convertToPdf(options: PdfWriteOptions) {
+        val ready = _state.value as? ReaderState.Ready ?: return
+        val doc = document ?: return
+        if (_busy.value) return
+        if (options.pages.isEmpty()) return
+        if (options.pages.any { it < 0 || it >= ready.pageCount }) return
+        if (!options.sizeValid || !options.marginsValid || !options.normalizeValid) return
+
+        val app = getApplication<Application>()
+        val displayName = derivedDisplayName(ready.displayName, RewriteKind.CONVERT)
+        _busy.value = true
+        clearSelection()
+
+        viewModelScope.launch {
+            var output: File? = null
+            var raw: File? = null
+            try {
+                val target = withContext(Dispatchers.IO) {
+                    DocumentStore.derivedFile(app, displayName)
+                }
+                output = target
+                raw = File(target.parentFile, target.name + ".raw")
+
+                val written = withContext(MuPdf.dispatcher) {
+                    doc.writePdf(raw, options)
+                }
+                if (!written) {
+                    _messages.tryEmit(localizedString(R.string.convert_failed))
+                    return@launch
+                }
+
+                val error = if (options.normalize.hasWork) {
+                    withContext(Qpdf.dispatcher) {
+                        Qpdf.normalize(
+                            source = raw,
+                            destination = target,
+                            password = null,
+                            options = options.normalize,
+                        )
+                    }
+                } else {
+                    // Everything was switched off; keep MuPDF's valid output.
+                    withContext(Dispatchers.IO) {
+                        raw.copyTo(target, overwrite = true)
+                    }
+                    null
+                }
+                if (error != null) {
+                    // MuPDF already wrote a valid PDF. Keep it when qpdf is
+                    // unavailable or cannot finish this particular file.
+                    withContext(Dispatchers.IO) {
+                        raw.copyTo(target, overwrite = true)
+                    }
+                }
+                raw.delete()
+                raw = null
+
+                ready.lastModified?.takeIf { it > 0L }?.let { target.setLastModified(it) }
+                withContext(Dispatchers.IO) {
+                    val createdIso = ready.info.fileCreated
+                        ?.takeIf { it > 0L }
+                        ?.let { DocumentDates.formatIso(it) }
+                    if (createdIso != null) {
+                        MetadataSidecar.write(
+                            target,
+                            mapOf(DocumentMetadataDraft.KEY_FILE_CREATED to createdIso),
+                        )
+                    }
+                }
+
+                val replaced = load(
+                    file = target,
+                    displayName = displayName,
+                    mimeType = DocumentFormats.PDF,
+                    password = null,
+                    startPage = 0,
+                    preservePrevious = true,
+                    lastModified = ready.lastModified,
+                )
+
+                if (replaced) {
+                    output = null // the reader now owns the file
+                    MuPdf.execute { DocumentStore.discard(ready.file) }
+                    _messages.tryEmit(localizedString(R.string.convert_done))
+                } else {
+                    target.delete()
+                    output = null
+                    _messages.tryEmit(localizedString(R.string.convert_failed))
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                _messages.tryEmit(localizedString(R.string.convert_failed))
+            } finally {
+                raw?.delete()
+                output?.delete()
+                _busy.value = false
+            }
+        }
     }
 
     /** Explains why a file chosen for Fix PDF cannot be repaired. */
@@ -1273,7 +1360,6 @@ class ReaderViewModel(
         pages: IntArray?,
         rotate: IntArray?,
         kind: RewriteKind,
-        normalizeOptions: NormalizeOptions? = null,
         pageSize: PageSizeTarget? = null,
     ) {
         if (_busy.value) return
@@ -1287,7 +1373,7 @@ class ReaderViewModel(
             try {
                 var failure: String? = null
                 output = withContext(
-                    if (kind == RewriteKind.NORMALIZE || kind == RewriteKind.FIX) {
+                    if (kind == RewriteKind.FIX) {
                         Qpdf.dispatcher
                     } else {
                         MuPdf.dispatcher
@@ -1296,22 +1382,6 @@ class ReaderViewModel(
                     val target =
                         DocumentStore.derivedFile(app, derivedDisplayName(ready.displayName, kind))
                     val saved = when (kind) {
-                        RewriteKind.NORMALIZE -> {
-                            val options = normalizeOptions
-                            if (options == null) {
-                                false
-                            } else {
-                                val error = Qpdf.normalize(
-                                    source = ready.file,
-                                    destination = target,
-                                    password = password,
-                                    options = options,
-                                )
-                                failure = error
-                                error == null
-                            }
-                        }
-
                         RewriteKind.FIX -> {
                             val error = Qpdf.fix(
                                 source = ready.file,
@@ -1368,10 +1438,6 @@ class ReaderViewModel(
                 val created = output
                 if (created == null) {
                     val message = when {
-                        kind == RewriteKind.NORMALIZE &&
-                                failure == QpdfMessages.NOT_AVAILABLE ->
-                            R.string.normalize_unavailable
-
                         kind == RewriteKind.FIX &&
                                 failure == QpdfMessages.NOT_AVAILABLE ->
                             R.string.fix_pdf_unavailable
@@ -1428,15 +1494,18 @@ class ReaderViewModel(
     private fun derivedDisplayName(original: String, kind: RewriteKind): String {
         val dot = original.lastIndexOf('.')
         val stem = if (dot > 0) original.substring(0, dot) else original
-        return "$stem (${kind.label}).pdf"
+        val suffix = " (${kind.label})"
+        // Converting a document that was already converted should not pile up
+        // " (converted)" over and over in the cached file name.
+        return if (stem.endsWith(suffix)) "$stem.pdf" else "$stem$suffix.pdf"
     }
 
     private enum class RewriteKind(val label: String, val doneMessage: Int) {
         REORDER("reordered", R.string.reorder_done),
         ROTATE("rotated", R.string.rotate_done),
-        NORMALIZE("normalized", R.string.normalize_done),
         FIX("fixed", R.string.fix_pdf_done),
         PAGE_SIZE("page size", R.string.page_size_done),
+        CONVERT("converted", R.string.convert_done),
     }
 
     private fun layoutSpec(viewport: Viewport): LayoutSpec {

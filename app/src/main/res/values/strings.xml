@@ -203,6 +203,40 @@
         <item quantity="other">Resizing %1$d pages</item>
     </plurals>
 
+    <string name="convert_to_pdf">Convert to PDF…</string>
+    <string name="convert_title">Convert to PDF</string>
+    <string name="convert_body">Write a new PDF from any open document: PDF, image or plain text. Choose the pages, an optional page size, margins and labels. The qpdf switches below are applied in one pass; all but image optimisation are lossless.</string>
+    <string name="convert_page_size_desc">When off, each result page keeps the source page\'s size. On, every page uses the size and orientation below.</string>
+    <string name="convert_page_section">Page</string>
+    <string name="convert_layout_section">Layout</string>
+    <string name="convert_labels_section">Labels</string>
+    <string name="convert_pages">Pages to include</string>
+    <string name="convert_orientation">Orientation</string>
+    <string name="convert_portrait">Portrait</string>
+    <string name="convert_landscape">Landscape</string>
+    <string name="convert_fit">Content fit</string>
+    <string name="convert_fit_contain">Contain (show everything)</string>
+    <string name="convert_fit_cover">Cover (fill the page)</string>
+    <string name="convert_margins">Margins (mm)</string>
+    <string name="convert_margin_top">Top</string>
+    <string name="convert_margin_bottom">Bottom</string>
+    <string name="convert_margin_left">Left</string>
+    <string name="convert_margin_right">Right</string>
+    <string name="convert_top_title">Top title (optional)</string>
+    <string name="convert_bottom_title">Bottom title (optional)</string>
+    <string name="convert_date">Date and time at the top</string>
+    <string name="convert_size">Page size at the bottom</string>
+    <string name="convert_label_left">Left</string>
+    <string name="convert_label_right">Right</string>
+    <string name="convert_note">Every switch is applied in one qpdf pass. Image optimisation is the only lossy step, and JPEG quality only matters while it is on.</string>
+    <string name="convert_write">Write PDF</string>
+    <string name="convert_done">Converted to PDF.</string>
+    <string name="convert_failed">Couldn\'t create the PDF.</string>
+    <plurals name="convert_selected">
+        <item quantity="one">Including %1$d page</item>
+        <item quantity="other">Including %1$d pages</item>
+    </plurals>
+
     <string name="page_error_empty">Enter page numbers, for example 1-3,7,9.</string>
     <string name="page_error_empty_entry">Remove the extra comma.</string>
     <string name="page_error_token">Can’t read “%1$s”. Use page numbers, commas and dashes.</string>
@@ -210,12 +244,6 @@
     <string name="page_error_reversed">A range can’t end before it starts.</string>
     <string name="page_error_too_many">That selection has too many pages.</string>
 
-    <string name="normalize">Normalize…</string>
-    <string name="normalize_title">Normalize PDF</string>
-    <string name="normalize_body">Applies the selected qpdf optimisations in one pass, in an order that keeps the result valid. The tuned copy replaces the current document.</string>
-    <string name="normalize_apply">Normalize</string>
-    <string name="normalize_done">Created the normalized PDF.</string>
-    <string name="normalize_unavailable">qpdf is not available in this build.</string>
     <string name="normalize_section_streams">Streams</string>
     <string name="normalize_compress_streams">Compress streams</string>
     <string name="normalize_compress_streams_desc">Compress streams that are not compressed already.</string>

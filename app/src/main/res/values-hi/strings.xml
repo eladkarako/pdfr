@@ -201,6 +201,39 @@
         <item quantity="other">%1$d पृष्ठों का आकार बदला जा रहा है</item>
     </plurals>
 
+    <string name="convert_to_pdf">PDF में बदलें…</string>
+    <string name="convert_title">PDF में बदलें</string>
+    <string name="convert_body">किसी भी खुले दस्तावेज़ — PDF, छवि या सादा पाठ — से नया PDF बनाकर यहाँ बदलें। पृष्ठ, वैकल्पिक पृष्ठ आकार, हाशिये और लेबल चुनें। नीचे के qpdf विकल्प एक ही पास में लागू होते हैं; छवि अनुकूलन के अलावा सभी हानिरहित हैं।</string>
+    <string name="convert_page_size_desc">बंद होने पर, परिणाम का हर पृष्ठ स्रोत पृष्ठ का आकार रखता है। चालू होने पर, सभी पृष्ठ नीचे दिया आकार और अभिविन्यास उपयोग करते हैं।</string>
+    <string name="convert_page_section">पेज</string>
+    <string name="convert_layout_section">लेआउट</string>
+    <string name="convert_labels_section">लेबल</string>
+    <string name="convert_pages">शामिल करने के पेज</string>
+    <string name="convert_orientation">दिशा</string>
+    <string name="convert_portrait">खड़ा</string>
+    <string name="convert_landscape">आड़ा</string>
+    <string name="convert_fit">सामग्री फ़िट</string>
+    <string name="convert_fit_contain">समाहित करें (सब दिखाएँ)</string>
+    <string name="convert_fit_cover">ढकें (पेज भरें)</string>
+    <string name="convert_margins">हाशिये (मिमी)</string>
+    <string name="convert_margin_top">ऊपर</string>
+    <string name="convert_margin_bottom">नीचे</string>
+    <string name="convert_margin_left">बाएँ</string>
+    <string name="convert_margin_right">दाएँ</string>
+    <string name="convert_top_title">ऊपर शीर्षक (वैकल्पिक)</string>
+    <string name="convert_bottom_title">नीचे शीर्षक (वैकल्पिक)</string>
+    <string name="convert_date">ऊपर दिनांक और समय</string>
+    <string name="convert_size">नीचे पेज आकार</string>
+    <string name="convert_label_left">बाएँ</string>
+    <string name="convert_label_right">दाएँ</string>
+    <string name="convert_note">हर स्विच एक qpdf पास में लागू होता है। छवि अनुकूलन ही एकमात्र हानिकारक चरण है, और JPEG गुणवत्ता केवल तभी मायने रखती है जब वह चालू हो।</string>
+    <string name="convert_write">PDF लिखें</string>
+    <string name="convert_done">PDF में बदल दिया।</string>
+    <string name="convert_failed">PDF नहीं बना सके।</string>
+    <plurals name="convert_selected">
+        <item quantity="one">%1$d पेज शामिल</item>
+        <item quantity="other">%1$d पेज शामिल</item>
+    </plurals>
     <string name="page_error_empty">पृष्ठ संख्याएँ दर्ज करें, उदाहरण 1-3,7,9,3।</string>
     <string name="page_error_empty_entry">अतिरिक्त कॉमा हटाएँ।</string>
     <string name="page_error_token">“%1$s” पढ़ा नहीं जा सकता। पृष्ठ संख्याएँ, सीमाएँ और e का उपयोग करें।</string>
@@ -208,12 +241,6 @@
     <string name="page_error_reversed">सीमा शुरू होने से पहले समाप्त नहीं हो सकती।</string>
     <string name="page_error_too_many">उस चयन में बहुत अधिक पृष्ठ हैं।</string>
 
-    <string name="normalize">अनुकूलित करें…</string>
-    <string name="normalize_title">PDF अनुकूलित करें</string>
-    <string name="normalize_body">चुने गए qpdf अनुकूलनों को एक ही पास में ऐसे क्रम में लागू करता है जिससे परिणाम मान्य रहता है। समायोजित प्रतिलिपि वर्तमान दस्तावेज़ को बदल देती है।</string>
-    <string name="normalize_apply">अनुकूलित करें</string>
-    <string name="normalize_done">अनुकूलित PDF बनाया गया।</string>
-    <string name="normalize_unavailable">इस बिल्ड में qpdf उपलब्ध नहीं है।</string>
     <string name="normalize_section_streams">स्ट्रीम</string>
     <string name="normalize_compress_streams">स्ट्रीम संपीड़ित करें</string>
     <string name="normalize_compress_streams_desc">जो स्ट्रीम पहले से संपीड़ित नहीं हैं उन्हें संपीड़ित करें।</string>

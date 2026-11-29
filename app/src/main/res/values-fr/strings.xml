@@ -201,6 +201,39 @@
         <item quantity="other">Redimensionnement de %1$d pages</item>
     </plurals>
 
+    <string name="convert_to_pdf">Convertir en PDF…</string>
+    <string name="convert_title">Convertir en PDF</string>
+    <string name="convert_body">Crée un nouveau PDF à partir de n\'importe quel document ouvert — PDF, image ou texte brut — et le remplace ici. Choisissez les pages, un format de page facultatif, les marges et les libellés. Les options qpdf ci-dessous sont appliquées en une seule passe ; toutes sont sans perte sauf l\'optimisation des images.</string>
+    <string name="convert_page_size_desc">Désactivé : chaque page du résultat garde le format de sa page source. Activé : toutes les pages utilisent le format et l\'orientation ci-dessous.</string>
+    <string name="convert_page_section">Page</string>
+    <string name="convert_layout_section">Mise en page</string>
+    <string name="convert_labels_section">Libellés</string>
+    <string name="convert_pages">Pages à inclure</string>
+    <string name="convert_orientation">Orientation</string>
+    <string name="convert_portrait">Portrait</string>
+    <string name="convert_landscape">Paysage</string>
+    <string name="convert_fit">Ajustement du contenu</string>
+    <string name="convert_fit_contain">Contenir (tout afficher)</string>
+    <string name="convert_fit_cover">Couvrir (remplir la page)</string>
+    <string name="convert_margins">Marges (mm)</string>
+    <string name="convert_margin_top">Haut</string>
+    <string name="convert_margin_bottom">Bas</string>
+    <string name="convert_margin_left">Gauche</string>
+    <string name="convert_margin_right">Droite</string>
+    <string name="convert_top_title">Titre en haut (facultatif)</string>
+    <string name="convert_bottom_title">Titre en bas (facultatif)</string>
+    <string name="convert_date">Date et heure en haut</string>
+    <string name="convert_size">Format de page en bas</string>
+    <string name="convert_label_left">Gauche</string>
+    <string name="convert_label_right">Droite</string>
+    <string name="convert_note">Chaque option est appliquée en une passe qpdf. L\'optimisation des images est la seule étape avec perte, et la qualité JPEG ne compte que lorsqu\'elle est activée.</string>
+    <string name="convert_write">Écrire le PDF</string>
+    <string name="convert_done">Converti en PDF.</string>
+    <string name="convert_failed">Impossible de créer le PDF.</string>
+    <plurals name="convert_selected">
+        <item quantity="one">Inclut %1$d page</item>
+        <item quantity="other">Inclut %1$d pages</item>
+    </plurals>
     <string name="page_error_empty">Saisissez des numéros de page, par exemple 1-3,7,9,3.</string>
     <string name="page_error_empty_entry">Supprimez la virgule en trop.</string>
     <string name="page_error_token">Impossible de lire « %1$s ». Utilisez des numéros de page, des plages et e.</string>
@@ -208,12 +241,6 @@
     <string name="page_error_reversed">Une plage ne peut pas se terminer avant de commencer.</string>
     <string name="page_error_too_many">Cette sélection contient trop de pages.</string>
 
-    <string name="normalize">Normaliser…</string>
-    <string name="normalize_title">Normaliser le PDF</string>
-    <string name="normalize_body">Applique les optimisations qpdf sélectionnées en une seule passe, dans un ordre qui préserve la validité du résultat. La copie optimisée remplace le document actuel.</string>
-    <string name="normalize_apply">Normaliser</string>
-    <string name="normalize_done">PDF normalisé créé.</string>
-    <string name="normalize_unavailable">qpdf n\'est pas disponible dans cette version.</string>
     <string name="normalize_section_streams">Flux</string>
     <string name="normalize_compress_streams">Compresser les flux</string>
     <string name="normalize_compress_streams_desc">Compresse les flux qui ne le sont pas déjà.</string>

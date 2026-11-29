@@ -217,6 +217,39 @@
         <item quantity="other">تغيير حجم %1$d صفحة</item>
     </plurals>
 
+    <string name="convert_to_pdf">تحويل إلى PDF…</string>
+    <string name="convert_title">تحويل إلى PDF</string>
+    <string name="convert_body">أنشئ PDF جديدًا من أي مستند مفتوح — PDF أو صورة أو نص عادي — واستبدله هنا. اختر الصفحات وحجم الصفحة الاختياري والهوامش والتسميات. تُطبَّق خيارات qpdf أدناه في تمريرة واحدة؛ وكلها بلا فقدان باستثناء تحسين الصور.</string>
+    <string name="convert_page_size_desc">عند الإيقاف، تحتفظ كل صفحة في النتيجة بحجم صفحة المصدر. عند التشغيل، تستخدم كل الصفحات الحجم والاتجاه أدناه.</string>
+    <string name="convert_page_section">الصفحة</string>
+    <string name="convert_layout_section">التخطيط</string>
+    <string name="convert_labels_section">التسميات</string>
+    <string name="convert_pages">الصفحات المراد تضمينها</string>
+    <string name="convert_orientation">الاتجاه</string>
+    <string name="convert_portrait">طولي</string>
+    <string name="convert_landscape">عرضي</string>
+    <string name="convert_fit">ملاءمة المحتوى</string>
+    <string name="convert_fit_contain">احتواء (إظهار الكل)</string>
+    <string name="convert_fit_cover">تغطية (ملء الصفحة)</string>
+    <string name="convert_margins">الهوامش (مم)</string>
+    <string name="convert_margin_top">أعلى</string>
+    <string name="convert_margin_bottom">أسفل</string>
+    <string name="convert_margin_left">يسار</string>
+    <string name="convert_margin_right">يمين</string>
+    <string name="convert_top_title">عنوان أعلى (اختياري)</string>
+    <string name="convert_bottom_title">عنوان أسفل (اختياري)</string>
+    <string name="convert_date">التاريخ والوقت في الأعلى</string>
+    <string name="convert_size">حجم الصفحة في الأسفل</string>
+    <string name="convert_label_left">يسار</string>
+    <string name="convert_label_right">يمين</string>
+    <string name="convert_note">يُطبَّق كل خيار في تمريرة qpdf واحدة. تحسين الصور هو الخطوة الوحيدة التي تفقد الجودة، ولا تؤثر جودة JPEG إلا عند تشغيله.</string>
+    <string name="convert_write">كتابة PDF</string>
+    <string name="convert_done">تم التحويل إلى PDF.</string>
+    <string name="convert_failed">تعذّر إنشاء PDF.</string>
+    <plurals name="convert_selected">
+        <item quantity="one">يتضمن %1$d صفحة</item>
+        <item quantity="other">يتضمن %1$d صفحة</item>
+    </plurals>
     <string name="page_error_empty">أدخل أرقام الصفحات، مثل 1-3,7,9,3.</string>
     <string name="page_error_empty_entry">أزل الفاصلة الزائدة.</string>
     <string name="page_error_token">تعذّرت قراءة “%1$s”. استخدم أرقام الصفحات والنطاقات وe.</string>
@@ -224,12 +257,6 @@
     <string name="page_error_reversed">لا يمكن أن ينتهي النطاق قبل أن يبدأ.</string>
     <string name="page_error_too_many">يحتوي هذا التحديد على صفحات كثيرة جدًا.</string>
 
-    <string name="normalize">تطبيع…</string>
-    <string name="normalize_title">تطبيع PDF</string>
-    <string name="normalize_body">يطبّق تحسينات qpdf المحددة في تمريرة واحدة، بترتيب يحافظ على صلاحية النتيجة. تحل النسخة المُحسَّنة محل المستند الحالي.</string>
-    <string name="normalize_apply">تطبيع</string>
-    <string name="normalize_done">تم إنشاء ملف PDF المُطبَّع.</string>
-    <string name="normalize_unavailable">qpdf غير متوفر في هذه النسخة.</string>
     <string name="normalize_section_streams">التدفقات</string>
     <string name="normalize_compress_streams">ضغط التدفقات</string>
     <string name="normalize_compress_streams_desc">اضغط التدفقات غير المضغوطة بالفعل.</string>

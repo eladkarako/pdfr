@@ -201,6 +201,39 @@
         <item quantity="other">Cambiando el tamaño de %1$d páginas</item>
     </plurals>
 
+    <string name="convert_to_pdf">Convertir a PDF…</string>
+    <string name="convert_title">Convertir a PDF</string>
+    <string name="convert_body">Crea un nuevo PDF a partir de cualquier documento abierto —PDF, imagen o texto sin formato— y lo reemplaza aquí. Elige las páginas, un tamaño de página opcional, los márgenes y las etiquetas. Las opciones de qpdf de abajo se aplican en una sola pasada; todas son sin pérdida salvo la optimización de imágenes.</string>
+    <string name="convert_page_size_desc">Desactivado: cada página del resultado conserva el tamaño de su página de origen. Activado: todas las páginas usan el tamaño y la orientación de abajo.</string>
+    <string name="convert_page_section">Página</string>
+    <string name="convert_layout_section">Diseño</string>
+    <string name="convert_labels_section">Etiquetas</string>
+    <string name="convert_pages">Páginas que incluir</string>
+    <string name="convert_orientation">Orientación</string>
+    <string name="convert_portrait">Vertical</string>
+    <string name="convert_landscape">Horizontal</string>
+    <string name="convert_fit">Ajuste del contenido</string>
+    <string name="convert_fit_contain">Contener (mostrar todo)</string>
+    <string name="convert_fit_cover">Cubrir (llenar la página)</string>
+    <string name="convert_margins">Márgenes (mm)</string>
+    <string name="convert_margin_top">Superior</string>
+    <string name="convert_margin_bottom">Inferior</string>
+    <string name="convert_margin_left">Izquierdo</string>
+    <string name="convert_margin_right">Derecho</string>
+    <string name="convert_top_title">Título superior (opcional)</string>
+    <string name="convert_bottom_title">Título inferior (opcional)</string>
+    <string name="convert_date">Fecha y hora arriba</string>
+    <string name="convert_size">Tamaño de página abajo</string>
+    <string name="convert_label_left">Izquierda</string>
+    <string name="convert_label_right">Derecha</string>
+    <string name="convert_note">Cada interruptor se aplica en una pasada de qpdf. La optimización de imágenes es el único paso con pérdida, y la calidad JPEG solo importa mientras está activada.</string>
+    <string name="convert_write">Escribir PDF</string>
+    <string name="convert_done">Convertido a PDF.</string>
+    <string name="convert_failed">No se pudo crear el PDF.</string>
+    <plurals name="convert_selected">
+        <item quantity="one">Incluye %1$d página</item>
+        <item quantity="other">Incluye %1$d páginas</item>
+    </plurals>
     <string name="page_error_empty">Introduce números de página, por ejemplo 1-3,7,9,3.</string>
     <string name="page_error_empty_entry">Quita la coma sobrante.</string>
     <string name="page_error_token">No se puede leer «%1$s». Usa números de página, intervalos y e.</string>
@@ -208,12 +241,6 @@
     <string name="page_error_reversed">Un intervalo no puede terminar antes de empezar.</string>
     <string name="page_error_too_many">Esa selección tiene demasiadas páginas.</string>
 
-    <string name="normalize">Normalizar…</string>
-    <string name="normalize_title">Normalizar PDF</string>
-    <string name="normalize_body">Aplica en una sola pasada las optimizaciones de qpdf seleccionadas, en un orden que mantiene válido el resultado. La copia ajustada sustituye al documento actual.</string>
-    <string name="normalize_apply">Normalizar</string>
-    <string name="normalize_done">Se ha creado el PDF normalizado.</string>
-    <string name="normalize_unavailable">qpdf no está disponible en esta versión.</string>
     <string name="normalize_section_streams">Flujos</string>
     <string name="normalize_compress_streams">Comprimir flujos</string>
     <string name="normalize_compress_streams_desc">Comprime los flujos que aún no lo están.</string>

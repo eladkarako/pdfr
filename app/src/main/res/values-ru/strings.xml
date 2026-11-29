@@ -209,6 +209,39 @@
         <item quantity="other">Изменение размера: %1$d страницы</item>
     </plurals>
 
+    <string name="convert_to_pdf">Преобразовать в PDF…</string>
+    <string name="convert_title">Преобразовать в PDF</string>
+    <string name="convert_body">Создаёт новый PDF из любого открытого документа — PDF, изображения или простого текста — и заменяет его здесь. Выберите страницы, необязательный размер страницы, поля и подписи. Параметры qpdf ниже применяются за один проход; все, кроме оптимизации изображений, выполняются без потерь.</string>
+    <string name="convert_page_size_desc">Выкл.: каждая страница результата сохраняет размер исходной страницы. Вкл.: все страницы используют размер и ориентацию ниже.</string>
+    <string name="convert_page_section">Страница</string>
+    <string name="convert_layout_section">Макет</string>
+    <string name="convert_labels_section">Подписи</string>
+    <string name="convert_pages">Включаемые страницы</string>
+    <string name="convert_orientation">Ориентация</string>
+    <string name="convert_portrait">Книжная</string>
+    <string name="convert_landscape">Альбомная</string>
+    <string name="convert_fit">Вписывание содержимого</string>
+    <string name="convert_fit_contain">Вписать (показать всё)</string>
+    <string name="convert_fit_cover">Заполнить (обрезать края)</string>
+    <string name="convert_margins">Поля (мм)</string>
+    <string name="convert_margin_top">Сверху</string>
+    <string name="convert_margin_bottom">Снизу</string>
+    <string name="convert_margin_left">Слева</string>
+    <string name="convert_margin_right">Справа</string>
+    <string name="convert_top_title">Заголовок сверху (необязательно)</string>
+    <string name="convert_bottom_title">Заголовок снизу (необязательно)</string>
+    <string name="convert_date">Дата и время сверху</string>
+    <string name="convert_size">Размер страницы снизу</string>
+    <string name="convert_label_left">Слева</string>
+    <string name="convert_label_right">Справа</string>
+    <string name="convert_note">Каждый переключатель применяется за один проход qpdf. Оптимизация изображений — единственный шаг с потерями, а качество JPEG важно только когда она включена.</string>
+    <string name="convert_write">Записать PDF</string>
+    <string name="convert_done">Преобразовано в PDF.</string>
+    <string name="convert_failed">Не удалось создать PDF.</string>
+    <plurals name="convert_selected">
+        <item quantity="one">Включает %1$d страницу</item>
+        <item quantity="other">Включает %1$d страниц</item>
+    </plurals>
     <string name="page_error_empty">Введите номера страниц, например 1-3,7,9,3.</string>
     <string name="page_error_empty_entry">Уберите лишнюю запятую.</string>
     <string name="page_error_token">Не удалось прочитать «%1$s». Используйте номера страниц, диапазоны и e.</string>
@@ -216,12 +249,6 @@
     <string name="page_error_reversed">Диапазон не может заканчиваться раньше, чем начинается.</string>
     <string name="page_error_too_many">В этом выборе слишком много страниц.</string>
 
-    <string name="normalize">Нормализовать…</string>
-    <string name="normalize_title">Нормализация PDF</string>
-    <string name="normalize_body">Применяет выбранные оптимизации qpdf за один проход в порядке, сохраняющем корректность результата. Настроенная копия заменяет текущий документ.</string>
-    <string name="normalize_apply">Нормализовать</string>
-    <string name="normalize_done">Нормализованный PDF создан.</string>
-    <string name="normalize_unavailable">qpdf недоступен в этой сборке.</string>
     <string name="normalize_section_streams">Потоки</string>
     <string name="normalize_compress_streams">Сжимать потоки</string>
     <string name="normalize_compress_streams_desc">Сжимает потоки, которые ещё не сжаты.</string>
