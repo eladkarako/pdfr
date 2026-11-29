@@ -32,7 +32,6 @@
         <item quantity="one">%1$d 页</item>
         <item quantity="other">%1$d 页</item>
     </plurals>
-    <string name="page_of">%1$d / %2$d</string>
     <string name="page_first">第一页</string>
     <string name="page_previous">上一页</string>
     <string name="page_next">下一页</string>
@@ -40,9 +39,6 @@
     <string name="page_current">当前页</string>
     <string name="page_total">总页数</string>
     <string name="page_go">跳转到页面</string>
-    <string name="password_protected">受密码保护</string>
-    <string name="yes">是</string>
-    <string name="no">否</string>
     <string name="close">关闭</string>
     <string name="exit">退出</string>
 

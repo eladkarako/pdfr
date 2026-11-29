@@ -32,7 +32,6 @@
         <item quantity="one">%1$d עמוד</item>
         <item quantity="other">%1$d עמודים</item>
     </plurals>
-    <string name="page_of">%1$d / %2$d</string>
     <string name="page_first">עמוד ראשון</string>
     <string name="page_previous">העמוד הקודם</string>
     <string name="page_next">העמוד הבא</string>
@@ -40,9 +39,6 @@
     <string name="page_current">העמוד הנוכחי</string>
     <string name="page_total">סך העמודים</string>
     <string name="page_go">מעבר לעמוד</string>
-    <string name="password_protected">מוגן בסיסמה</string>
-    <string name="yes">כן</string>
-    <string name="no">לא</string>
     <string name="close">סגירה</string>
     <string name="exit">יציאה</string>
 
