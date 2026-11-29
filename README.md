@@ -153,20 +153,24 @@ you can choose from a standard size (ISO) for example A4, or type the length usi
 
 <hr/>
 
-### normalize PDF
+### convert to PDF
 
-one of the biggest features in this app's PDF modification,  
-using the `qPDF` lib, it can re-compress and truly linearize PDF,  
-as well as try to generate somewhat compatible PDF/A-2b (it does not convert attachments).
+the general PDF writer for any document PDFr can open: PDFs, images (including TIFF and other raster formats), plain text, Markdown, HTML, EPUB and comic archives. it replays the open document into a new PDF, then optionally finishes it with `qPDF`. choose the pages, an optional page size, how the content is fitted, margins, and optional titles, the date and the page size.
 
-except the JPEG re-compression, all of the features are loose-less and are set to the maximum possible,  
-it means they are slow (compressing streams with maximum compression level), but you won't loose any details.  
+the page size starts off for PDF and TIFF, because those files already have a
+page box, and on for every other format. when it is off, each result page keeps
+the size of its source page; when it is on, every page uses the chosen sheet or
+width and height, in portrait or landscape.
 
-you can safely enable all of those, they can save you few MB from the result file.
+contain shows the whole page and leaves empty space; cover fills the box and
+crops the overflow. the date and page-size labels can sit on the left or the
+right, and the optional titles stay centred between them.
 
-as this screen is quite large you can click the image below to see it full-size
-
-<img width="300" src="resources/menu_normalize_pdf.png" />
+all of the `qPDF` switches are on by default except image optimisation, the
+only lossy step. they re-compress and linearize the PDF, remove unreferenced
+resources and externalize inline images, and try to produce a compatible
+PDF/A-2b (attachments are not converted). jpeg quality only matters while
+image optimisation is on.
 
 
 </details>
@@ -313,6 +317,8 @@ by default the value `system` would match your device's language (or fallback to
   commits the value and drops the keyboard. The buttons disable at the ends,
   and the bar never fades. The overflow menu, info editor and other dialogs
   scroll when needed and never cover more than three quarters of the screen.
+  In every dialog, tapping a blank area or pressing a button also drops focus,
+  so the keyboard closes without dismissing the dialog.
 - 🌐 **Hebrew and RTL** - the whole interface is translated, and the layout
   mirrors when the language is right-to-left. **Settings…** in the overflow menu
   switches between the system language and the languages shipped in this build,
@@ -351,13 +357,21 @@ by default the value `system` would match your device's language (or fallback to
   crops the overflow; an image is fitted into the chosen page (aspect ratio
   preserved, centred) and written as a PDF. The new copy replaces the current
   document.
-- 🧰 **Normalize** (PDF only): calls the bundled
-  [qpdf](https://qpdf.readthedocs.io/) native library and applies the selected
-  optimisations in one pass. Choose stream compression, decode-all/recompress
-  Flate and compression level 9, image optimisation with a 0-100 JPEG quality,
+- 🧰 **Convert to PDF** (every format: PDF, images, plain text, Markdown, HTML,
+  EPUB and comic archives): writes a new PDF from the open document and
+  replaces it here. An image becomes one page, and reflowable text keeps the
+  pagination and text size on screen. Choose the pages, an optional page size,
+  contain or cover fitting, margins and optional centred titles. The page size
+  starts off for PDF and TIFF, so those keep each source page's box, and on for
+  other formats; the dialog seeds its width and height from the page on screen.
+  The date and page-size labels can sit on the left or the right. The bundled
+  [qpdf](https://qpdf.readthedocs.io/) then applies the former Normalize
+  switches in one pass: stream compression, decode-all/recompress Flate and
+  compression level 9, image optimisation with a 0-100 JPEG quality,
   newline-before-endstream, unreferenced-resource removal, inline-image
-  externalisation, linearization and best-effort PDF/A-2b identification. The
-  tuned copy replaces the current document.
+  externalisation, linearization and best-effort PDF/A-2b identification. All
+  are on except image optimisation, the only lossy step; switching every one
+  off keeps MuPDF's output unchanged.
 - 🩹 **Fix PDF** (PDF only, also offered when nothing is open): runs qpdf's
   repair cycle in-process - QDF form, fix-qdf stream/xref repair, then a normal
   rewrite - and opens the repaired copy. With no document open it opens the
@@ -474,7 +488,7 @@ Other central homes worth knowing:
 - `data/PdfMetadata.kt` / `data/ImageMetadata.kt` - PDF Info/XMP and EXIF/XMP slot mappings.
 - `data/MuPdfConfig.kt` - cache budget, layout/render limits, CSS and rewrite options.
 - `data/StorageConfig.kt` - cache directory, file-name limits, sidecar suffix and timestamp thresholds.
-- `data/NormalizeOptions.kt` - Normalize defaults and JPEG-quality bounds.
+- `data/NormalizeOptions.kt` - Convert normalization defaults and JPEG-quality bounds.
 - `data/TextSettings.kt` - text-size range and default.
 - `data/AppSettings.kt` - stored theme/language, the offered languages and the locale wrapper.
 - `ui/ZoomMath.kt` - zoom range and double-tap stops.
