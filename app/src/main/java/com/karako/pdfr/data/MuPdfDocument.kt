@@ -546,7 +546,9 @@ class MuPdfDocument private constructor(
             // user stylesheet removes it.
             val height = rect.y1 - rect.y0
             val local = Rect(0f, 0f, rect.x1 - rect.x0, height)
-            runCatching { story.place(local, Rect()) }
+            // Truncate with an ellipsis instead of letting a long title wrap
+            // past the band and draw over the page content.
+            runCatching { story.place(local, Rect(), Story.FLAGS_NO_OVERFLOW) }
             // Story puts the first baseline about 0.9 em below the top of its
             // line box, so shifting by half the leftover band space centres
             // the glyphs vertically without guessing the font ascent.
