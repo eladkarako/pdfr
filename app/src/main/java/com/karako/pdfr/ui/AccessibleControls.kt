@@ -34,11 +34,13 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.karako.pdfr.R
 import kotlin.math.roundToInt
 
 /** Touch target of a toolbar key, kept at the 48 dp accessibility minimum. */
@@ -156,12 +158,12 @@ internal fun Modifier.classicButton(
     val baseFace = if (dark) {
         lerp(scheme.surfaceVariant, Color.White, 0.10f)
     } else {
-        Color(0xFFC0C0C0)
+        colorResource(R.color.classic_face)
     }
     val face = if (pushed) lerp(baseFace, Color.Black, 0.05f) else baseFace
     val white = if (dark) lerp(face, Color.White, 0.60f) else Color.White
-    val light = if (dark) lerp(face, Color.White, 0.28f) else Color(0xFFDFDFDF)
-    val shadow = if (dark) lerp(face, Color.Black, 0.45f) else Color(0xFF808080)
+    val light = if (dark) lerp(face, Color.White, 0.28f) else colorResource(R.color.classic_light)
+    val shadow = if (dark) lerp(face, Color.Black, 0.45f) else colorResource(R.color.classic_shadow)
     val black = if (dark) lerp(face, Color.Black, 0.85f) else Color.Black
     val ring = if (dark) white else Color.Black
     val focusColor = if (dark) Color.White else Color.Black
@@ -304,8 +306,8 @@ internal fun Modifier.classicField(enabled: Boolean = true): Modifier {
         else -> Color.White
     }
     val white = if (dark) lerp(face, Color.White, 0.55f) else Color.White
-    val light = if (dark) lerp(face, Color.White, 0.25f) else Color(0xFFDFDFDF)
-    val shadow = if (dark) lerp(face, Color.Black, 0.45f) else Color(0xFF808080)
+    val light = if (dark) lerp(face, Color.White, 0.25f) else colorResource(R.color.classic_light)
+    val shadow = if (dark) lerp(face, Color.Black, 0.45f) else colorResource(R.color.classic_shadow)
     val black = if (dark) lerp(face, Color.Black, 0.85f) else Color.Black
 
     return drawBehind {

@@ -16,4 +16,10 @@
          the app's primary colour is very dark. -->
     <color name="selection_fill">#992196F3</color>
     <color name="selection_outline">#E60D47A1</color>
+
+    <!-- Windows 98 bevel greys for the classic buttons and fields. The dark
+         theme derives its steps from the surface instead. -->
+    <color name="classic_face">#FFC0C0C0</color>
+    <color name="classic_light">#FFDFDFDF</color>
+    <color name="classic_shadow">#FF808080</color>
 </resources>
