@@ -28,8 +28,8 @@ enum class PdfLabelSide {
  * content itself.
  *
  * The writer always produces a plain PDF first. The caller then runs
- * [normalize] through qpdf; its options are the former Normalize switches, so
- * the only lossy one is JPEG quality inside image optimisation.
+ * [normalize] through qpdf; those are the lossless switches offered by Convert
+ * to PDF, so the only lossy one is JPEG quality inside image optimisation.
  */
 data class PdfWriteOptions(
     val widthPt: Float,

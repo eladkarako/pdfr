@@ -193,7 +193,7 @@ object DocumentStore {
     }
 
     /**
-     * Allocates a cache file for a reordered, rotated, normalized or fixed
+     * Allocates a cache file for a reordered, rotated, converted or fixed
      * rewrite. Each rewrite gets its own directory so the visible file name can
      * stay readable without colliding with the document it replaces.
      */

@@ -1321,7 +1321,7 @@ class ReaderViewModel(
     /**
      * Copies the document that is currently on screen to a user-chosen URI.
      * The bytes are copied verbatim, so the existing format (including any
-     * reorder/rotate/normalize result and its embedded metadata) is
+     * reorder/rotate/convert result and its embedded metadata) is
      * preserved. File timestamp and display name are carried over where the
      * target provider supports it.
      */

@@ -41,8 +41,8 @@ object QpdfMessages {
     /** The previous copy exists and the platform refused to delete it. */
     const val REPLACE_FAILED = "Couldn't replace the previous copy."
 
-    /** Fallback when Normalize fails without a native message. */
-    const val NORMALIZE_FAILED = "qpdf could not normalize this PDF."
+    /** Fallback when a qpdf rewrite fails without a native message. */
+    const val CONVERT_FAILED = "qpdf could not convert this PDF."
 
     /** Fallback when Fix fails without a native message. */
     const val FIX_FAILED = "qpdf could not fix this PDF."

@@ -78,7 +78,7 @@ object MuPdfConfig {
      * Rewrites the PDF without encryption, with unused objects removed and
      * content streams, fonts and images compressed. MuPDF 1.28 cannot
      * linearize, so reorder, rotate and metadata writes use this set while the
-     * qpdf-backed Normalize action handles linearization and fine tuning.
+     * qpdf pass in Convert to PDF handles linearization and fine tuning.
      */
     const val PDF_REWRITE_OPTIONS =
         "garbage=compact,compress=yes,compress-images=yes,compress-fonts=yes,objstms=yes,encrypt=none"

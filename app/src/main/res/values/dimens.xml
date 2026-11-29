@@ -10,8 +10,8 @@
     <dimen name="info_dialog_min_height">260dp</dimen>
     <dimen name="info_label_width">112dp</dimen>
 
-    <!-- Normalize options scroll inside this height on small screens. -->
-    <dimen name="normalize_dialog_max_height">440dp</dimen>
+    <!-- Scrollable dialog body: caps its height on small screens. -->
+    <dimen name="dialog_max_height">440dp</dimen>
 
     <!-- Language picker: fixed width keeps the three caption columns aligned
          across every dropdown entry. -->

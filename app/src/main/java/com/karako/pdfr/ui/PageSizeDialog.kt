@@ -115,7 +115,7 @@ internal fun PageSizeDialog(
         text = {
             Column(
                 Modifier
-                    .heightIn(max = dimensionResource(R.dimen.normalize_dialog_max_height))
+                    .heightIn(max = dimensionResource(R.dimen.dialog_max_height))
                     .verticalScroll(rememberScrollState())
                     .dismissFocusOnTapOutside(),
             ) {

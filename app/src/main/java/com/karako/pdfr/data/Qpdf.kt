@@ -72,7 +72,7 @@ object Qpdf {
                     pdfA = options.pdfA,
                 )
             },
-            failure = QpdfMessages.NORMALIZE_FAILED,
+            failure = QpdfMessages.CONVERT_FAILED,
         )
 
     /**
