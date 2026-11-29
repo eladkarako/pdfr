@@ -32,6 +32,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -40,6 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -47,6 +49,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.karako.pdfr.R
@@ -168,27 +171,33 @@ private fun LanguageCombo(
             onDismissRequest = { expanded = false },
             modifier = Modifier.width(dimensionResource(R.dimen.language_menu_width)),
         ) {
-            languages.forEach { language ->
-                AccessibleDropdownMenuItem(
-                    text = { LanguageCaption(language) },
-                    onClick = {
-                        expanded = false
-                        if (language.tag != selected.tag) onSelect(language)
-                    },
-                    leadingIcon = {
-                        // A fixed slot for every row keeps the caption columns
-                        // aligned whether or not this row is the current one.
-                        Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
-                            if (language.tag == selected.tag) {
-                                Icon(
-                                    painter = painterResource(R.drawable.ic_check),
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                )
+            // The language list is a two-column reference table: English name
+            // on the left, the language's own name on the right. Keep it LTR
+            // and left-aligned even when the rest of the UI is RTL, otherwise
+            // the columns swap and the English names jump to the right edge.
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                languages.forEach { language ->
+                    AccessibleDropdownMenuItem(
+                        text = { LanguageCaption(language) },
+                        onClick = {
+                            expanded = false
+                            if (language.tag != selected.tag) onSelect(language)
+                        },
+                        leadingIcon = {
+                            // A fixed slot for every row keeps the caption columns
+                            // aligned whether or not this row is the current one.
+                            Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
+                                if (language.tag == selected.tag) {
+                                    Icon(
+                                        painter = painterResource(R.drawable.ic_check),
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary,
+                                    )
+                                }
                             }
-                        }
-                    },
-                )
+                        },
+                    )
+                }
             }
         }
     }
