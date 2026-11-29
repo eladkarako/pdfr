@@ -1,13 +1,10 @@
 package com.karako.pdfr.data
 
-import android.content.res.Resources
-import com.karako.pdfr.R
-
 /**
  * The qpdf transformations exposed by Convert to PDF.
  *
  * qpdf applies all of these in a single pass, in its own internal order, so a
- * Normalize run never has to write and reopen intermediate PDFs. The flags
+ * Convert run never has to write and reopen intermediate PDFs. The flags
  * mirror the qpdf command-line options one-for-one:
  *
  * - [compressStreams] -> `--compress-streams=y|n`
@@ -51,9 +48,6 @@ data class NormalizeOptions(
     val jpegQualityValid: Boolean
         get() = jpegQuality in MIN_JPEG_QUALITY..MAX_JPEG_QUALITY
 
-    val canApply: Boolean
-        get() = hasWork && (!optimizeImages || jpegQualityValid)
-
     companion object {
         const val MIN_JPEG_QUALITY = 0
         const val MAX_JPEG_QUALITY = 100
@@ -75,31 +69,6 @@ data class NormalizeOptions(
             externalizeInlineImages = true,
             linearize = true,
             pdfA = true,
-        )
-
-        /**
-         * The Normalize dialog's starting options, read from resources.
-         *
-         * The data-class defaults above stay as a safe fallback for JVM tests
-         * and for callers that do not have a [Resources] instance. The dialog
-         * uses this factory so the true/false switches are declared in
-         * `res/values/bools.xml`.
-         */
-        fun fromResources(resources: Resources): NormalizeOptions = NormalizeOptions(
-            compressStreams = resources.getBoolean(R.bool.normalize_compress_streams_default),
-            decodeAllStreams = resources.getBoolean(R.bool.normalize_decode_all_streams_default),
-            recompressFlate = resources.getBoolean(R.bool.normalize_recompress_flate_default),
-            compressionLevel9 = resources.getBoolean(R.bool.normalize_compression_level_9_default),
-            optimizeImages = resources.getBoolean(R.bool.normalize_optimize_images_default),
-            jpegQuality = resources.getInteger(R.integer.normalize_jpeg_quality_default),
-            newlineBeforeEndstream =
-                resources.getBoolean(R.bool.normalize_newline_before_endstream_default),
-            removeUnreferencedResources =
-                resources.getBoolean(R.bool.normalize_remove_unreferenced_resources_default),
-            externalizeInlineImages =
-                resources.getBoolean(R.bool.normalize_externalize_inline_images_default),
-            linearize = resources.getBoolean(R.bool.normalize_linearize_default),
-            pdfA = resources.getBoolean(R.bool.normalize_pdfa_default),
         )
     }
 }

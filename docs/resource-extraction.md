@@ -12,8 +12,8 @@ it.
 
 ## Booleans — `res/values/bools.xml`
 
-The true/false defaults used to be `const val`s in `ReaderConfig` and
-constructor defaults in `NormalizeOptions`. They are now declarative.
+The true/false defaults used to be `const val`s in `ReaderConfig`. They are now
+declarative.
 
 | Resource | Old value | Read by |
 | --- | --- | --- |
@@ -22,16 +22,6 @@ constructor defaults in `NormalizeOptions`. They are now declarative.
 | `reader_align_right_default` | `ReaderConfig.DEFAULT_ALIGN_RIGHT = false` | `ReaderDefaults.alignRight` |
 | `reader_line_numbers_default` | `ReaderConfig.DEFAULT_LINE_NUMBERS = true` | `ReaderDefaults.lineNumbers` |
 | `reader_monospace_default` | `ReaderConfig.DEFAULT_MONOSPACE = true` | `ReaderDefaults.monospace` |
-| `normalize_compress_streams_default` | `NormalizeOptions.compressStreams = true` | `NormalizeOptions.fromResources` |
-| `normalize_decode_all_streams_default` | `decodeAllStreams = false` | `NormalizeOptions.fromResources` |
-| `normalize_recompress_flate_default` | `recompressFlate = false` | `NormalizeOptions.fromResources` |
-| `normalize_compression_level_9_default` | `compressionLevel9 = false` | `NormalizeOptions.fromResources` |
-| `normalize_optimize_images_default` | `optimizeImages = false` | `NormalizeOptions.fromResources` |
-| `normalize_newline_before_endstream_default` | `newlineBeforeEndstream = true` | `NormalizeOptions.fromResources` |
-| `normalize_remove_unreferenced_resources_default` | `removeUnreferencedResources = true` | `NormalizeOptions.fromResources` |
-| `normalize_externalize_inline_images_default` | `externalizeInlineImages = false` | `NormalizeOptions.fromResources` |
-| `normalize_linearize_default` | `linearize = false` | `NormalizeOptions.fromResources` |
-| `normalize_pdfa_default` | `pdfA = false` | `NormalizeOptions.fromResources` |
 
 `ReaderDefaults` (`data/ReaderDefaults.kt`) is constructed once from
 `Application.resources` in `ReaderViewModel`. The view model then passes the
@@ -39,10 +29,9 @@ values explicitly into `ReaderState.Ready`, which no longer has constructor
 defaults for them. That keeps a single source of truth for "what the reader
 starts with" and makes the state construction site readable.
 
-`NormalizeOptions()` still has Kotlin defaults so JVM tests and non-Android
-callers work without a `Resources` instance. The dialog uses
-`NormalizeOptions.fromResources(...)`; the data-class defaults are the
-fallback.
+`NormalizeOptions` keeps its Kotlin defaults: Convert to PDF needs one
+starting point (every lossless switch on, image optimisation off) regardless of
+resources, and the JVM tests construct the data class directly.
 
 ## Integers — `res/values/integers.xml`
 
@@ -51,7 +40,6 @@ fallback.
 | `text_size_min_pt` | `TextSettings.MIN_SIZE_PT = 5` | `TextSettings.fromResources`, `TextSizeDialog` |
 | `text_size_max_pt` | `TextSettings.MAX_SIZE_PT = 40` | `TextSettings.fromResources`, `TextSizeDialog` |
 | `text_size_default_pt` | `TextSettings.DEFAULT_SIZE_PT = 12` | `TextSettings.fromResources` |
-| `normalize_jpeg_quality_default` | `NormalizeOptions.DEFAULT_JPEG_QUALITY = 70` | `NormalizeOptions.fromResources` |
 
 `TextSettings` is now a small class holding `minSizePt`, `maxSizePt` and
 `defaultSizePt`; it validates that the default is inside the range and keeps
@@ -66,9 +54,14 @@ range and the menu's "5-40 pt" promise cannot drift apart.
 | --- | --- | --- |
 | `selection_fill` | `ReaderConfig.SELECTION_FILL = Color(0x992196F3)` | `SelectionHighlight` in `ReaderApp.kt` |
 | `selection_outline` | `ReaderConfig.SELECTION_OUTLINE = Color(0xE60D47A1)` | `SelectionHighlight` in `ReaderApp.kt` |
+| `classic_face` | `Color(0xFFC0C0C0)` | `Modifier.classicButton`, `Modifier.classicField` |
+| `classic_light` | `Color(0xFFDFDFDF)` | `Modifier.classicButton`, `Modifier.classicField` |
+| `classic_shadow` | `Color(0xFF808080)` | `Modifier.classicButton`, `Modifier.classicField` |
 
-These stay fixed blue rather than theme colours, because reader pages are
-always white; the comment in `colors.xml` records that reasoning.
+The selection colours stay fixed blue rather than theme colours, because reader
+pages are always white; the comment in `colors.xml` records that reasoning. The
+classic bevel greys are the Windows 98 palette: the dark theme derives its
+steps from the surface, so only the light theme reads these three.
 
 ## Dimensions — `res/values/dimens.xml`
 
@@ -81,9 +74,8 @@ dropdown entry: the popup is wider than the trigger, so the weighted columns
 resolve against the same width for all rows.
 
 Existing dimensions (`info_dialog_min_height`, `info_label_width`,
-`normalize_dialog_max_height`, `empty_state_icon_size`,
-`selection_outline_width`, `plain_text_padding`) were already resources and
-were left in place.
+`dialog_max_height`, `empty_state_icon_size`, `selection_outline_width`,
+`plain_text_padding`) were already resources and were left in place.
 
 ## Strings — `res/values/strings.xml`
 

@@ -20,7 +20,7 @@ class NormalizeOptionsTest {
         assertFalse(options.externalizeInlineImages)
         assertFalse(options.linearize)
         assertFalse(options.pdfA)
-        assertTrue(options.canApply)
+        assertTrue(options.hasWork)
     }
 
     @Test
@@ -41,7 +41,7 @@ class NormalizeOptionsTest {
     }
 
     @Test
-    fun turningEveryOptionOffDisablesApply() {
+    fun turningEveryOptionOffLeavesNoWork() {
         val options = NormalizeOptions(
             compressStreams = false,
             decodeAllStreams = false,
@@ -56,15 +56,14 @@ class NormalizeOptionsTest {
         )
 
         assertFalse(options.hasWork)
-        assertFalse(options.canApply)
     }
 
     @Test
     fun jpegQualityMustBeValidWhenImagesAreOptimized() {
-        assertTrue(NormalizeOptions(optimizeImages = true, jpegQuality = 0).canApply)
-        assertTrue(NormalizeOptions(optimizeImages = true, jpegQuality = 100).canApply)
-        assertFalse(NormalizeOptions(optimizeImages = true, jpegQuality = -1).canApply)
-        assertFalse(NormalizeOptions(optimizeImages = true, jpegQuality = 101).canApply)
+        assertTrue(NormalizeOptions(optimizeImages = true, jpegQuality = 0).jpegQualityValid)
+        assertTrue(NormalizeOptions(optimizeImages = true, jpegQuality = 100).jpegQualityValid)
+        assertFalse(NormalizeOptions(optimizeImages = true, jpegQuality = -1).jpegQualityValid)
+        assertFalse(NormalizeOptions(optimizeImages = true, jpegQuality = 101).jpegQualityValid)
     }
 
     @Test
@@ -75,7 +74,7 @@ class NormalizeOptionsTest {
         )
 
         assertFalse(options.jpegQualityValid)
-        assertTrue(options.canApply)
+        assertFalse(options.optimizeImages)
     }
 
     @Test
@@ -89,6 +88,6 @@ class NormalizeOptionsTest {
         )
 
         assertTrue(options.hasWork)
-        assertTrue(options.canApply)
+        assertTrue(options.jpegQualityValid)
     }
 }
