@@ -6,6 +6,7 @@
     <string name="open_another">Open document</string>
     <string name="share_document">Share document</string>
     <string name="save_as">Save as</string>
+    <string name="save_as_named">Save as (%1$s)</string>
     <string name="saved_as">Saved %1$s.</string>
     <string name="save_failed">Couldn\'t save the copy.</string>
 

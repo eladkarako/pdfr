@@ -6,6 +6,7 @@
     <string name="open_another">ドキュメントを開く</string>
     <string name="share_document">ドキュメントを共有</string>
     <string name="save_as">名前を付けて保存</string>
+    <string name="save_as_named">名前を付けて保存 (%1$s)</string>
     <string name="saved_as">%1$s に保存しました。</string>
     <string name="save_failed">コピーを保存できませんでした。</string>
 

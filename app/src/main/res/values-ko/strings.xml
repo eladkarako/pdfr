@@ -6,6 +6,7 @@
     <string name="open_another">문서 열기</string>
     <string name="share_document">문서 공유</string>
     <string name="save_as">다른 이름으로 저장</string>
+    <string name="save_as_named">다른 이름으로 저장 (%1$s)</string>
     <string name="saved_as">%1$s에 저장했습니다.</string>
     <string name="save_failed">복사본을 저장하지 못했습니다.</string>
 

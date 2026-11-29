@@ -6,6 +6,7 @@
     <string name="open_another">Ouvrir un document</string>
     <string name="share_document">Partager le document</string>
     <string name="save_as">Enregistrer sous</string>
+    <string name="save_as_named">Enregistrer sous (%1$s)</string>
     <string name="saved_as">Enregistré sous %1$s.</string>
     <string name="save_failed">Impossible d\'enregistrer la copie.</string>
 

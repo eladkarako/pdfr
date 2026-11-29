@@ -6,6 +6,7 @@
     <string name="open_another">فتح مستند</string>
     <string name="share_document">مشاركة المستند</string>
     <string name="save_as">حفظ باسم</string>
+    <string name="save_as_named">حفظ باسم (%1$s)</string>
     <string name="saved_as">تم الحفظ %1$s.</string>
     <string name="save_failed">تعذّر حفظ النسخة.</string>
 

@@ -403,6 +403,19 @@ fun ReaderApp(
                                         val ready = state as? ReaderState.Ready
                                         val plainText = ready?.plainText
                                         val canAct = ready != null && !busy
+                                        // The menu names the format it will save,
+                                        // for example "Save as (PDF)". Files without
+                                        // a usable extension keep the plain label.
+                                        val saveAsLabel = ready
+                                            ?.displayName
+                                            ?.let(DocumentFormats::extensionOf)
+                                            ?.let {
+                                                stringResource(
+                                                    R.string.save_as_named,
+                                                    it.uppercase(java.util.Locale.ROOT),
+                                                )
+                                            }
+                                            ?: stringResource(R.string.save_as)
 
                                         // Mirror the toolbar first, in the same
                                         // left-to-right order. These entries stay
@@ -437,7 +450,7 @@ fun ReaderApp(
                                             enabled = !busy,
                                         )
                                         AccessibleDropdownMenuItem(
-                                            text = { Text(stringResource(R.string.save_as)) },
+                                            text = { Text(saveAsLabel) },
                                             leadingIcon = { MenuIcon(R.drawable.ic_save) },
                                             onClick = {
                                                 showOverflowMenu = false

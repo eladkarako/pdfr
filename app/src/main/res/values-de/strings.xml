@@ -6,6 +6,7 @@
     <string name="open_another">Dokument öffnen</string>
     <string name="share_document">Dokument teilen</string>
     <string name="save_as">Speichern unter</string>
+    <string name="save_as_named">Speichern unter (%1$s)</string>
     <string name="saved_as">Gespeichert als %1$s.</string>
     <string name="save_failed">Die Kopie konnte nicht gespeichert werden.</string>
 

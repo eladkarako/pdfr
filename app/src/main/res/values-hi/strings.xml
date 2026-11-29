@@ -6,6 +6,7 @@
     <string name="open_another">दस्तावेज़ खोलें</string>
     <string name="share_document">दस्तावेज़ साझा करें</string>
     <string name="save_as">इस रूप में सहेजें</string>
+    <string name="save_as_named">इस रूप में सहेजें (%1$s)</string>
     <string name="saved_as">%1$s में सहेजा गया।</string>
     <string name="save_failed">प्रतिलिपि सहेजी नहीं जा सकी।</string>
 

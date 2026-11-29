@@ -6,6 +6,7 @@
     <string name="open_another">פתיחת מסמך</string>
     <string name="share_document">שיתוף מסמך</string>
     <string name="save_as">שמירה בשם</string>
+    <string name="save_as_named">שמירה בשם (%1$s)</string>
     <string name="saved_as">נשמר %1$s.</string>
     <string name="save_failed">לא ניתן היה לשמור את העותק.</string>
 

@@ -6,6 +6,7 @@
     <string name="open_another">開啟文件</string>
     <string name="share_document">分享文件</string>
     <string name="save_as">另存新檔</string>
+    <string name="save_as_named">另存新檔 (%1$s)</string>
     <string name="saved_as">已儲存至 %1$s。</string>
     <string name="save_failed">無法儲存副本。</string>
 
