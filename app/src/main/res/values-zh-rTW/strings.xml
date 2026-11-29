@@ -160,7 +160,7 @@
     <string name="reorder_pages">重新排列頁面…</string>
     <string name="reorder_title">重新排列頁面</string>
     <string name="reorder_body">依所需順序列出要保留的頁面。未列出的頁面將被刪除。頁碼指的是目前開啟的 PDF。</string>
-    <string name="reorder_hint">1-3,7,9-e</string>
+    <string name="reorder_hint">1-3,7,9,3</string>
     <string name="reorder_help">以逗號分隔頁面。用連字號表示範圍，用 e 表示最後一頁。空格會被忽略；順序和重複項會保留。</string>
     <string name="reorder_apply">重新排列</string>
     <string name="rewrite_replace_note">新 PDF 將取代目前文件。若要返回原始檔案，請重新開啟它。</string>
@@ -173,7 +173,7 @@
     <string name="rotate_pages">旋轉 180°…</string>
     <string name="rotate_title">旋轉 180°</string>
     <string name="rotate_body">將列出的頁面上下翻轉。頁碼指的是目前開啟的 PDF。</string>
-    <string name="rotate_hint">1-e</string>
+    <string name="rotate_hint">1-3,7,9</string>
     <string name="rotate_apply">旋轉</string>
     <string name="rotate_done">已建立旋轉後的 PDF。</string>
     <plurals name="rotate_selected">
@@ -184,7 +184,7 @@
     <string name="page_size">頁面大小…</string>
     <string name="page_size_title">頁面大小</string>
     <string name="page_size_body">為列出的頁面設定紙張大小。PDF 會在目前大小和位置保留內容；圖片會調整至新頁面並儲存為 PDF。</string>
-    <string name="page_size_hint">1-e</string>
+    <string name="page_size_hint">1-3,7,9</string>
     <string name="page_size_paper">紙張</string>
     <string name="page_size_custom">自訂</string>
     <string name="page_size_width">寬度</string>
@@ -198,7 +198,7 @@
         <item quantity="other">正在調整 %1$d 頁的大小</item>
     </plurals>
 
-    <string name="page_error_empty">請輸入頁碼，例如 1-3,7,9-e。</string>
+    <string name="page_error_empty">請輸入頁碼，例如 1-3,7,9,3。</string>
     <string name="page_error_empty_entry">請刪除多餘的逗號。</string>
     <string name="page_error_token">無法讀取「%1$s」。請使用頁碼、範圍和 e。</string>
     <string name="page_error_range">第 %1$d 頁不存在。此文件共有 %2$d 頁。</string>

@@ -160,7 +160,7 @@
     <string name="reorder_pages">Reordenar páginas…</string>
     <string name="reorder_title">Reordenar páginas</string>
     <string name="reorder_body">Indica las páginas que quieres conservar, en el orden que prefieras. Las páginas que omitas se eliminarán. Los números de página se refieren al PDF abierto ahora.</string>
-    <string name="reorder_hint">1-3,7,9-e</string>
+    <string name="reorder_hint">1-3,7,9,3</string>
     <string name="reorder_help">Separa las páginas con comas. Usa un guion para un intervalo y e para la última página. Los espacios se ignoran; se mantienen el orden y las repeticiones.</string>
     <string name="reorder_apply">Reordenar</string>
     <string name="rewrite_replace_note">El nuevo PDF sustituye al documento actual. Para volver al original, vuelve a abrirlo.</string>
@@ -173,7 +173,7 @@
     <string name="rotate_pages">Girar 180°…</string>
     <string name="rotate_title">Girar 180°</string>
     <string name="rotate_body">Pone del revés las páginas indicadas. Los números de página se refieren al PDF abierto ahora.</string>
-    <string name="rotate_hint">1-e</string>
+    <string name="rotate_hint">1-3,7,9</string>
     <string name="rotate_apply">Girar</string>
     <string name="rotate_done">Se ha creado el PDF girado.</string>
     <plurals name="rotate_selected">
@@ -184,7 +184,7 @@
     <string name="page_size">Tamaño de página…</string>
     <string name="page_size_title">Tamaño de página</string>
     <string name="page_size_body">Define el tamaño del papel para las páginas indicadas. Un PDF conserva su contenido con el tamaño y la posición actuales; una imagen se ajusta a la nueva página y se guarda como PDF.</string>
-    <string name="page_size_hint">1-e</string>
+    <string name="page_size_hint">1-3,7,9</string>
     <string name="page_size_paper">Papel</string>
     <string name="page_size_custom">Personalizado</string>
     <string name="page_size_width">Ancho</string>
@@ -198,7 +198,7 @@
         <item quantity="other">Cambiando el tamaño de %1$d páginas</item>
     </plurals>
 
-    <string name="page_error_empty">Introduce números de página, por ejemplo 1-3,7,9-e.</string>
+    <string name="page_error_empty">Introduce números de página, por ejemplo 1-3,7,9,3.</string>
     <string name="page_error_empty_entry">Quita la coma sobrante.</string>
     <string name="page_error_token">No se puede leer «%1$s». Usa números de página, intervalos y e.</string>
     <string name="page_error_range">La página %1$d no existe. Este documento tiene %2$d páginas.</string>

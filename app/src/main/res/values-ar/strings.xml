@@ -164,7 +164,7 @@
     <string name="reorder_pages">إعادة ترتيب الصفحات…</string>
     <string name="reorder_title">إعادة ترتيب الصفحات</string>
     <string name="reorder_body">اذكر الصفحات التي تريد الاحتفاظ بها بالترتيب الذي تريده. تُحذف الصفحات التي تستبعدها. تشير أرقام الصفحات إلى ملف PDF المفتوح الآن.</string>
-    <string name="reorder_hint">1-3,7,9-e</string>
+    <string name="reorder_hint">1-3,7,9,3</string>
     <string name="reorder_help">افصل الصفحات بفواصل. استخدم شرطة للنطاق وe للصفحة الأخيرة. تُتجاهل المسافات؛ ويُحتفظ بالترتيب والتكرارات.</string>
     <string name="reorder_apply">إعادة الترتيب</string>
     <string name="rewrite_replace_note">يحل ملف PDF الجديد محل المستند الحالي. للعودة إلى الأصل، افتحه مجددًا.</string>
@@ -181,7 +181,7 @@
     <string name="rotate_pages">تدوير 180°…</string>
     <string name="rotate_title">تدوير 180°</string>
     <string name="rotate_body">اقلب الصفحات المذكورة رأسًا على عقب. تشير أرقام الصفحات إلى ملف PDF المفتوح الآن.</string>
-    <string name="rotate_hint">1-e</string>
+    <string name="rotate_hint">1-3,7,9</string>
     <string name="rotate_apply">تدوير</string>
     <string name="rotate_done">تم إنشاء ملف PDF المُدوَّر.</string>
     <plurals name="rotate_selected">
@@ -196,7 +196,7 @@
     <string name="page_size">حجم الصفحة…</string>
     <string name="page_size_title">حجم الصفحة</string>
     <string name="page_size_body">اضبط حجم الورق للصفحات المذكورة. يحتفظ ملف PDF بمحتواه بالحجم والموضع الحاليين؛ وتُملأ الصورة داخل الصفحة الجديدة وتُحفظ كملف PDF.</string>
-    <string name="page_size_hint">1-e</string>
+    <string name="page_size_hint">1-3,7,9</string>
     <string name="page_size_paper">ورق</string>
     <string name="page_size_custom">مخصص</string>
     <string name="page_size_width">العرض</string>
@@ -214,7 +214,7 @@
         <item quantity="other">تغيير حجم %1$d صفحة</item>
     </plurals>
 
-    <string name="page_error_empty">أدخل أرقام الصفحات، مثل 1-3,7,9-e.</string>
+    <string name="page_error_empty">أدخل أرقام الصفحات، مثل 1-3,7,9,3.</string>
     <string name="page_error_empty_entry">أزل الفاصلة الزائدة.</string>
     <string name="page_error_token">تعذّرت قراءة “%1$s”. استخدم أرقام الصفحات والنطاقات وe.</string>
     <string name="page_error_range">الصفحة %1$d غير موجودة. يحتوي هذا المستند على %2$d صفحات.</string>

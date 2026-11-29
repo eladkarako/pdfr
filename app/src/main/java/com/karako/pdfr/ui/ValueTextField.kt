@@ -21,7 +21,7 @@ internal fun monospaceFieldStyle(): TextStyle =
 /**
  * A text field for machine-readable values such as page ranges, sizes, dates
  * and extensions. The text is always left-aligned and laid out left-to-right,
- * even in an RTL language: `1-3,7,9-e` must not have its commas or `e` moved to
+ * even in an RTL language: `1-3,7,9` must not have its commas moved to
  * the other side. The field itself keeps the surrounding layout direction, so
  * labels and supporting text still follow the language.
  */

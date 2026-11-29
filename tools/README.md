@@ -712,12 +712,12 @@ the same route, in order, for a full manual pass:
    choose **Select all**, and check that every text block (including footers)
    is highlighted and that **Copy** appears. Tapping the page dismisses it.
    `reader-actions.js -Action select-all` repeats this automatically.
-5. **Reorder pages** - overflow menu -> Reorder pages -> `1-3,7,9-e,3` on
+5. **Reorder pages** - overflow menu -> Reorder pages -> `1-3,7,9-14,3` on
    `sample.pdf` produces an 11-page `sample (reordered).pdf`. `show-cache.bat`
    should show the new name; the old cache file is gone. Pages not listed are
    deleted, so the result keeps only page 1-3, 7, 9-14 and then page 3 again.
-6. **Rotate 180°** - overflow -> Rotate 180° -> keep `1-e` to turn every page
-   upside down, or enter `2,4` to rotate only those pages.
+6. **Rotate 180°** - overflow -> Rotate 180° -> keep the full range to turn every
+   page upside down, or enter `2,4` to rotate only those pages.
 7. **Normalize** - overflow -> Normalize -> choose options and apply. qpdf
    writes `... (normalized).pdf`; the new copy opens with the same page count.
    With **Linearize** selected the first 8 KiB of the file should contain
@@ -792,8 +792,8 @@ the same route, in order, for a full manual pass:
     Check that `gutenberg-color.pdf` opens with six A4 pages of readable text
     and that the poster shows the chosen screenshots without stretching.
 23. **Page size** - open `sample.pdf` and choose overflow -> **Page size…**.
-    Keep the default `1-e` and A4: the new `sample (page size).pdf` opens with
-    every page box at 595.28 x 841.89 pt while the text stays where it was.
+    Keep the default full range and A4: the new `sample (page size).pdf` opens
+    with every page box at 595.28 x 841.89 pt while the text stays where it was.
     Repeat with `2-3` and A5 to resize only those pages, and with a custom
     size in each unit (mm, cm, in, pt, px, em) to check the point summary.
     Open `image.png`, choose **Page size** and confirm the image is fitted and

@@ -162,7 +162,7 @@
     <string name="reorder_pages">Изменить порядок страниц…</string>
     <string name="reorder_title">Изменение порядка страниц</string>
     <string name="reorder_body">Перечислите страницы, которые нужно оставить, в нужном порядке. Пропущенные страницы будут удалены. Номера страниц относятся к открытому сейчас PDF.</string>
-    <string name="reorder_hint">1-3,7,9-e</string>
+    <string name="reorder_hint">1-3,7,9,3</string>
     <string name="reorder_help">Разделяйте страницы запятыми. Используйте дефис для диапазона и e для последней страницы. Пробелы игнорируются; порядок и повторы сохраняются.</string>
     <string name="reorder_apply">Изменить порядок</string>
     <string name="rewrite_replace_note">Новый PDF заменяет текущий документ. Чтобы вернуться к оригиналу, откройте его снова.</string>
@@ -177,7 +177,7 @@
     <string name="rotate_pages">Повернуть на 180°…</string>
     <string name="rotate_title">Поворот на 180°</string>
     <string name="rotate_body">Переворачивает указанные страницы. Номера страниц относятся к открытому сейчас PDF.</string>
-    <string name="rotate_hint">1-e</string>
+    <string name="rotate_hint">1-3,7,9</string>
     <string name="rotate_apply">Повернуть</string>
     <string name="rotate_done">Повёрнутый PDF создан.</string>
     <plurals name="rotate_selected">
@@ -190,7 +190,7 @@
     <string name="page_size">Размер страницы…</string>
     <string name="page_size_title">Размер страницы</string>
     <string name="page_size_body">Задайте размер бумаги для указанных страниц. PDF сохраняет содержимое в текущем размере и положении; изображение вписывается в новую страницу и сохраняется как PDF.</string>
-    <string name="page_size_hint">1-e</string>
+    <string name="page_size_hint">1-3,7,9</string>
     <string name="page_size_paper">Бумага</string>
     <string name="page_size_custom">Другой</string>
     <string name="page_size_width">Ширина</string>
@@ -206,7 +206,7 @@
         <item quantity="other">Изменение размера: %1$d страницы</item>
     </plurals>
 
-    <string name="page_error_empty">Введите номера страниц, например 1-3,7,9-e.</string>
+    <string name="page_error_empty">Введите номера страниц, например 1-3,7,9,3.</string>
     <string name="page_error_empty_entry">Уберите лишнюю запятую.</string>
     <string name="page_error_token">Не удалось прочитать «%1$s». Используйте номера страниц, диапазоны и e.</string>
     <string name="page_error_range">Страницы %1$d не существует. В этом документе %2$d страниц.</string>

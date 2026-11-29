@@ -160,7 +160,7 @@
     <string name="reorder_pages">Réorganiser les pages…</string>
     <string name="reorder_title">Réorganiser les pages</string>
     <string name="reorder_body">Indiquez les pages à conserver, dans l\'ordre souhaité. Les pages omises sont supprimées. Les numéros de page se réfèrent au PDF actuellement ouvert.</string>
-    <string name="reorder_hint">1-3,7,9-e</string>
+    <string name="reorder_hint">1-3,7,9,3</string>
     <string name="reorder_help">Séparez les pages par des virgules. Utilisez un tiret pour une plage et e pour la dernière page. Les espaces sont ignorés ; l\'ordre et les répétitions sont conservés.</string>
     <string name="reorder_apply">Réorganiser</string>
     <string name="rewrite_replace_note">Le nouveau PDF remplace le document actuel. Pour revenir à l\'original, ouvrez-le à nouveau.</string>
@@ -173,7 +173,7 @@
     <string name="rotate_pages">Pivoter de 180°…</string>
     <string name="rotate_title">Pivoter de 180°</string>
     <string name="rotate_body">Retourne les pages indiquées. Les numéros de page se réfèrent au PDF actuellement ouvert.</string>
-    <string name="rotate_hint">1-e</string>
+    <string name="rotate_hint">1-3,7,9</string>
     <string name="rotate_apply">Pivoter</string>
     <string name="rotate_done">PDF pivoté créé.</string>
     <plurals name="rotate_selected">
@@ -184,7 +184,7 @@
     <string name="page_size">Taille de page…</string>
     <string name="page_size_title">Taille de page</string>
     <string name="page_size_body">Définissez le format de papier des pages indiquées. Un PDF conserve son contenu à sa taille et à sa position actuelles ; une image est ajustée à la nouvelle page et enregistrée en PDF.</string>
-    <string name="page_size_hint">1-e</string>
+    <string name="page_size_hint">1-3,7,9</string>
     <string name="page_size_paper">Papier</string>
     <string name="page_size_custom">Personnalisé</string>
     <string name="page_size_width">Largeur</string>
@@ -198,7 +198,7 @@
         <item quantity="other">Redimensionnement de %1$d pages</item>
     </plurals>
 
-    <string name="page_error_empty">Saisissez des numéros de page, par exemple 1-3,7,9-e.</string>
+    <string name="page_error_empty">Saisissez des numéros de page, par exemple 1-3,7,9,3.</string>
     <string name="page_error_empty_entry">Supprimez la virgule en trop.</string>
     <string name="page_error_token">Impossible de lire « %1$s ». Utilisez des numéros de page, des plages et e.</string>
     <string name="page_error_range">La page %1$d n\'existe pas. Ce document compte %2$d pages.</string>

@@ -50,7 +50,9 @@ internal fun PageSizeDialog(
     onDismiss: () -> Unit,
     onApply: (IntArray, Float, Float) -> Unit,
 ) {
-    var range by rememberSaveable { mutableStateOf(PageRanges.ALL_PAGES) }
+    var range by rememberSaveable(pageCount) {
+        mutableStateOf(PageRanges.allPages(pageCount))
+    }
     var unitName by rememberSaveable { mutableStateOf(PageSizeUnit.MILLIMETERS.name) }
     val unit = PageSizeUnit.valueOf(unitName)
     var paperName by rememberSaveable { mutableStateOf(IsoPaperSize.A4.name) }

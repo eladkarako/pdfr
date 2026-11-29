@@ -334,19 +334,23 @@ by default the value `system` would match your device's language (or fallback to
   toolbar never mirrors; the page bar follows its direction setting). Android TV
   is supported through the leanback launcher entry and a 320x180 banner, and the
   dialogs scroll with a D-pad remote.
-- 🔀 **Reorder pages** (PDF only): enter `1-3,7,9-e` to list the pages to keep, in
-  the order you want them. Pages you leave out are deleted; `e` is the last
-  page, spaces are ignored, and repeats are kept. PDFr writes a new,
-  unencrypted PDF into its cache and opens it in place of the current document.
+- 🔀 **Reorder pages** (PDF only): enter `1-3,7,9-14,3` to list the pages to keep,
+  in the order you want them. Pages you leave out are deleted, spaces and
+  punctuation are ignored, and repeats are kept, so listing a page twice
+  duplicates it. PDFr writes a new, unencrypted PDF into its cache and opens it
+  in place of the current document.
 - 🔄 **Rotate 180°** (PDF only): turns the listed pages upside down. The range
-  defaults to `1-e`, and only the pages you list are rotated.
-- 📐 **Page size** (PDF and image): choose an ISO A, B or C sheet, or type an
-  exact width and height in millimetres, centimetres, inches, points, CSS
-  pixels or 12 pt `em`. The range defaults to `1-e`. PDF pages get a new
-  MediaBox and CropBox without moving their content, so a larger sheet adds
-  space and a smaller one crops the overflow; an image is fitted into the
-  chosen page (aspect ratio preserved, centred) and written as a PDF. The new
-  copy replaces the current document.
+  defaults to the full document, and only the pages you list are rotated, so
+  `2,4` turns just those two.
+- 📐 **Page size** (PDF and image): choose an ISO A, B or C sheet, a common
+  North American size such as Letter or Legal, or type an exact width and
+  height in millimetres, centimetres, inches, points, CSS pixels or 12 pt `em`.
+  The range defaults to every page, and the dialog starts from the current
+  page's size with a **Reset** button. PDF pages get a new MediaBox and CropBox
+  without moving their content, so a larger sheet adds space and a smaller one
+  crops the overflow; an image is fitted into the chosen page (aspect ratio
+  preserved, centred) and written as a PDF. The new copy replaces the current
+  document.
 - 🧰 **Normalize** (PDF only): calls the bundled
   [qpdf](https://qpdf.readthedocs.io/) native library and applies the selected
   optimisations in one pass. Choose stream compression, decode-all/recompress
@@ -404,7 +408,7 @@ app/src/main/java/com/karako/pdfr/
 │   ├── PlainText.kt         # 📃 BOM-aware text decoding and line splitting
 │   ├── DocumentStore.kt     # 💾 copies an incoming URI into cache
 │   ├── StorageConfig.kt     # ⚙️ cache directory, name limits and sidecar names
-│   ├── PageRanges.kt        # 🔢 parses "1-3,7,9-e" page selections
+│   ├── PageRanges.kt        # 🔢 parses "1-3,7,9-14" page selections
 │   ├── AppSettings.kt       # ⚙️ stored theme/language/page direction + locale wrapping
 │   ├── MuPdf.kt             # 🧵 one dedicated MuPDF thread
 │   ├── MuPdfDocument.kt     # 📂 open/auth/layout/render/select/rewrite

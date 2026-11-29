@@ -160,7 +160,7 @@
     <string name="reorder_pages">ページを並べ替え…</string>
     <string name="reorder_title">ページの並べ替え</string>
     <string name="reorder_body">残すページを希望の順序で指定します。省略したページは削除されます。ページ番号は現在開いているPDFを基準にします。</string>
-    <string name="reorder_hint">1-3,7,9-e</string>
+    <string name="reorder_hint">1-3,7,9,3</string>
     <string name="reorder_help">ページはカンマで区切ります。範囲にはハイフン、最後のページには e を使います。空白は無視され、順序と重複は保持されます。</string>
     <string name="reorder_apply">並べ替え</string>
     <string name="rewrite_replace_note">新しいPDFが現在のドキュメントを置き換えます。元に戻すには、もう一度開いてください。</string>
@@ -173,7 +173,7 @@
     <string name="rotate_pages">180°回転…</string>
     <string name="rotate_title">180°回転</string>
     <string name="rotate_body">指定したページを上下逆にします。ページ番号は現在開いているPDFを基準にします。</string>
-    <string name="rotate_hint">1-e</string>
+    <string name="rotate_hint">1-3,7,9</string>
     <string name="rotate_apply">回転</string>
     <string name="rotate_done">回転したPDFを作成しました。</string>
     <plurals name="rotate_selected">
@@ -184,7 +184,7 @@
     <string name="page_size">ページサイズ…</string>
     <string name="page_size_title">ページサイズ</string>
     <string name="page_size_body">指定したページの用紙サイズを設定します。PDFは内容を現在のサイズと位置のまま保持し、画像は新しいページに合わせてPDFとして保存されます。</string>
-    <string name="page_size_hint">1-e</string>
+    <string name="page_size_hint">1-3,7,9</string>
     <string name="page_size_paper">用紙</string>
     <string name="page_size_custom">カスタム</string>
     <string name="page_size_width">幅</string>
@@ -198,7 +198,7 @@
         <item quantity="other">%1$d ページのサイズを変更中</item>
     </plurals>
 
-    <string name="page_error_empty">ページ番号を入力してください（例: 1-3,7,9-e）。</string>
+    <string name="page_error_empty">ページ番号を入力してください（例: 1-3,7,9,3）。</string>
     <string name="page_error_empty_entry">余分なカンマを削除してください。</string>
     <string name="page_error_token">「%1$s」を読み取れません。ページ番号、範囲、e を使用してください。</string>
     <string name="page_error_range">ページ %1$d は存在しません。このドキュメントは %2$d ページです。</string>

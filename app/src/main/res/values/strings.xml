@@ -161,9 +161,9 @@
 
     <string name="reorder_pages">Reorder pages…</string>
     <string name="reorder_title">Reorder pages</string>
-    <string name="reorder_body">List the pages to keep, in the order you want them. Pages you leave out are deleted. Page numbers refer to the PDF that is open now.</string>
-    <string name="reorder_hint">1-3,7,9-e</string>
-    <string name="reorder_help">Separate pages with commas. Use a dash for a range and e for the last page. Spaces are ignored; order and repeats are kept.</string>
+    <string name="reorder_body">List the pages to keep, in the order you want them. Pages you leave out are deleted. Repeat a page number to duplicate that page. Page numbers refer to the PDF that is open now.</string>
+    <string name="reorder_hint">1-3,7,9,3</string>
+    <string name="reorder_help">Separate pages with commas and use a dash for a range. Spaces and punctuation are ignored. Repeats are kept, so listing a page twice duplicates it.</string>
     <string name="reorder_apply">Reorder</string>
     <string name="rewrite_replace_note">The new PDF replaces the current document. To return to the original, open it again.</string>
     <string name="reorder_done">Created the reordered PDF.</string>
@@ -174,8 +174,8 @@
 
     <string name="rotate_pages">Rotate 180°…</string>
     <string name="rotate_title">Rotate 180°</string>
-    <string name="rotate_body">Turn the listed pages upside down. Page numbers refer to the PDF that is open now.</string>
-    <string name="rotate_hint">1-e</string>
+    <string name="rotate_body">Turn the listed pages upside down. To rotate only a few pages, enter just those page numbers or a range; every page you leave out stays as it is. Page numbers refer to the PDF that is open now.</string>
+    <string name="rotate_hint">1-3,7,9</string>
     <string name="rotate_apply">Rotate</string>
     <string name="rotate_done">Created the rotated PDF.</string>
     <plurals name="rotate_selected">
@@ -186,7 +186,7 @@
     <string name="page_size">Page size…</string>
     <string name="page_size_title">Page size</string>
     <string name="page_size_body">Set the paper size for the listed pages. A PDF keeps its content at the current size and position; an image is fitted into the new page and saved as a PDF.</string>
-    <string name="page_size_hint">1-e</string>
+    <string name="page_size_hint">1-3,7,9</string>
     <string name="page_size_paper">Paper</string>
     <string name="page_size_custom">Custom</string>
     <string name="page_size_width">Width</string>
@@ -200,9 +200,9 @@
         <item quantity="other">Resizing %1$d pages</item>
     </plurals>
 
-    <string name="page_error_empty">Enter page numbers, for example 1-3,7,9-e.</string>
+    <string name="page_error_empty">Enter page numbers, for example 1-3,7,9.</string>
     <string name="page_error_empty_entry">Remove the extra comma.</string>
-    <string name="page_error_token">Can’t read “%1$s”. Use page numbers, ranges and e.</string>
+    <string name="page_error_token">Can’t read “%1$s”. Use page numbers, commas and dashes.</string>
     <string name="page_error_range">Page %1$d doesn’t exist. This document has %2$d pages.</string>
     <string name="page_error_reversed">A range can’t end before it starts.</string>
     <string name="page_error_too_many">That selection has too many pages.</string>

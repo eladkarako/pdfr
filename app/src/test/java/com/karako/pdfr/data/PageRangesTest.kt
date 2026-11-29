@@ -36,17 +36,20 @@ class PageRangesTest {
     }
 
     @Test
-    fun eMeansLastPage() {
-        assertArrayEquals(intArrayOf(13, 14), pages("13-e").toIntArray())
-        assertArrayEquals(intArrayOf(14), pages("E").toIntArray())
+    fun lastPageIsWrittenOutInsteadOfAnEndMarker() {
+        assertArrayEquals(intArrayOf(13, 14), pages("13-14").toIntArray())
+        // The old shorthand is no longer understood; a bare dash is a bad token.
+        assertEquals(PageRanges.Reason.BAD_TOKEN, error("13-e").reason)
     }
 
     @Test
-    fun ignoresWhitespaceEverywhere() {
+    fun ignoresWhitespaceAndPunctuationEverywhere() {
         assertArrayEquals(
             intArrayOf(1, 2, 3, 7, 9, 10, 11, 12, 13, 14, 3),
-            pages(" 1 - 3 , 7 , 9 - e , 3 ").toIntArray(),
+            pages(" 1 - 3 , 7 , 9 - 14 , 3 ").toIntArray(),
         )
+        // A dot is dropped rather than splitting a number, as the dialog hints.
+        assertArrayEquals(intArrayOf(13), pages("1.3").toIntArray())
     }
 
     @Test
@@ -57,7 +60,8 @@ class PageRangesTest {
     @Test
     fun worksForSinglePageDocuments() {
         assertArrayEquals(intArrayOf(1), pages("1", pageCount = 1).toIntArray())
-        assertArrayEquals(intArrayOf(1), pages("e", pageCount = 1).toIntArray())
+        assertEquals("1", PageRanges.allPages(1))
+        assertEquals("1-14", PageRanges.allPages(14))
     }
 
     @Test
@@ -73,13 +77,12 @@ class PageRangesTest {
 
     @Test
     fun rejectsBadTokens() {
-        val bad = error("1,a")
-        assertEquals(PageRanges.Reason.BAD_TOKEN, bad.reason)
-        assertEquals("a", bad.token)
-
+        // A letter is dropped, so "1,a" leaves an empty entry rather than a
+        // bad token; a malformed range is still reported as a bad token.
+        assertEquals(PageRanges.Reason.EMPTY_ENTRY, error("1,a").reason)
         assertEquals(PageRanges.Reason.BAD_TOKEN, error("1-").reason)
         assertEquals(PageRanges.Reason.BAD_TOKEN, error("-3").reason)
-        assertEquals(PageRanges.Reason.BAD_TOKEN, error("1.5").reason)
+        assertEquals(PageRanges.Reason.BAD_TOKEN, error("1-2-3").reason)
     }
 
     @Test
@@ -107,25 +110,29 @@ class PageRangesTest {
     @Test
     fun enforcesPageLimit() {
         // 60,000 pages is above the 50,000-page safety cap.
-        assertEquals(PageRanges.Reason.TOO_MANY, error("1-e", pageCount = 60_000).reason)
+        assertEquals(
+            PageRanges.Reason.TOO_MANY,
+            error(PageRanges.allPages(60_000), pageCount = 60_000).reason,
+        )
     }
 
     @Test
     fun errorTokenIsNullForUnknownNumbers() {
         assertNull(error("nope").page)
+        assertNull(error("99999999999999999999").page)
     }
 
     @Test
     fun allPagesDefaultSelectsEveryPage() {
         assertArrayEquals(
             intArrayOf(1, 2, 3, 4),
-            pages(PageRanges.ALL_PAGES, pageCount = 4).toIntArray(),
+            pages(PageRanges.allPages(4), pageCount = 4).toIntArray(),
         )
     }
 
     @Test
     fun theInputLimitIsGenerousButBounded() {
         assertTrue(PageRanges.MAX_INPUT_LENGTH in 100..10_000)
-        assertTrue(PageRanges.ALL_PAGES.length <= PageRanges.MAX_INPUT_LENGTH)
+        assertTrue(PageRanges.allPages(9999).length <= PageRanges.MAX_INPUT_LENGTH)
     }
 }

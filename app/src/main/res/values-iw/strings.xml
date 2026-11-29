@@ -160,7 +160,7 @@
     <string name="reorder_pages">סידור מחדש של עמודים…</string>
     <string name="reorder_title">סידור מחדש של עמודים</string>
     <string name="reorder_body">הזינו את העמודים לשמירה, לפי הסדר הרצוי. עמודים שלא יוזכרו יימחקו. מספרי העמודים מתייחסים ל-PDF הפתוח כעת.</string>
-    <string name="reorder_hint">1-3,7,9-e</string>
+    <string name="reorder_hint">1-3,7,9,3</string>
     <string name="reorder_help">הפרידו עמודים בפסיקים. השתמשו במקף לטווח וב-e לעמוד האחרון. רווחים מתעלמים מהם; הסדר והחזרות נשמרים.</string>
     <string name="reorder_apply">סידור מחדש</string>
     <string name="rewrite_replace_note">ה-PDF החדש מחליף את המסמך הנוכחי. כדי לחזור למקור, פתחו אותו שוב.</string>
@@ -173,7 +173,7 @@
     <string name="rotate_pages">סיבוב 180°…</string>
     <string name="rotate_title">סיבוב 180°</string>
     <string name="rotate_body">הופך את העמודים המפורטים. מספרי העמודים מתייחסים ל-PDF הפתוח כעת.</string>
-    <string name="rotate_hint">1-e</string>
+    <string name="rotate_hint">1-3,7,9</string>
     <string name="rotate_apply">סיבוב</string>
     <string name="rotate_done">נוצר PDF מסובב.</string>
     <plurals name="rotate_selected">
@@ -184,7 +184,7 @@
     <string name="page_size">גודל עמוד…</string>
     <string name="page_size_title">גודל עמוד</string>
     <string name="page_size_body">קבעו את גודל הנייר לעמודים המפורטים. PDF שומר על התוכן בגודלו ובמיקומו הנוכחיים; תמונה מותאמת לעמוד החדש ונשמרת כ-PDF.</string>
-    <string name="page_size_hint">1-e</string>
+    <string name="page_size_hint">1-3,7,9</string>
     <string name="page_size_paper">נייר</string>
     <string name="page_size_custom">מותאם אישית</string>
     <string name="page_size_width">רוחב</string>
@@ -198,7 +198,7 @@
         <item quantity="other">משנה גודל של %1$d עמודים</item>
     </plurals>
 
-    <string name="page_error_empty">הזינו מספרי עמודים, לדוגמה 1-3,7,9-e.</string>
+    <string name="page_error_empty">הזינו מספרי עמודים, לדוגמה 1-3,7,9,3.</string>
     <string name="page_error_empty_entry">הסירו את הפסיק המיותר.</string>
     <string name="page_error_token">לא ניתן לקרוא את „%1$s”. השתמשו במספרי עמודים, טווחים ו-e.</string>
     <string name="page_error_range">עמוד %1$d אינו קיים. במסמך הזה יש %2$d עמודים.</string>
