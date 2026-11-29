@@ -946,6 +946,66 @@ class MuPdfDocumentInstrumentedTest {
     }
 
     @Test
+    fun writePdfTruncatesAnOverlongTitleInsideItsTopBand() {
+        val source = pdf("long-title-source.pdf", 1)
+        val target = File(dir, "long-title.pdf")
+        val tail = "TAIL-MUST-NOT-APPEAR"
+        val title = "A very long label " + "word ".repeat(200) + tail
+
+        val doc = open(source)
+        try {
+            assertTrue(
+                onMuPdf {
+                    doc.writePdf(
+                        target,
+                        PdfWriteOptions(
+                            widthPt = 0f,
+                            heightPt = 0f,
+                            pages = intArrayOf(0),
+                            keepPageSize = true,
+                            topTitle = title,
+                        ),
+                    )
+                },
+            )
+        } finally {
+            close(doc)
+        }
+
+        val converted = open(target)
+        try {
+            val selection = onMuPdf { converted.selectAll(0) }
+            assertNotNull(selection)
+            val text = selection!!.text
+            assertTrue("the label was not drawn: $text", text.contains("A very long label"))
+            assertFalse(
+                "the overlong label was not truncated: $text",
+                text.contains(tail),
+            )
+
+            // The title band is 18 pt tall at the top of the page. Content
+            // starts well below it, so every quad near the top belongs to the
+            // label. A wrapped second line would add another quad and its
+            // bottom would cross the band.
+            val band = 18f
+            val labelQuads = selection.quads.filter { it.ulY < 40f }
+            assertEquals(
+                "the label wrapped onto a second line: $labelQuads",
+                1,
+                labelQuads.size,
+            )
+            val quad = labelQuads.single()
+            val bottom = maxOf(quad.llY, quad.lrY)
+            assertTrue(
+                "the label drew past its band: $quad",
+                bottom <= band + 0.5f,
+            )
+        } finally {
+            close(converted)
+        }
+    }
+
+    @Test
     fun writePdfWorksFromAnImage() {
         val image = File(dir, "write-image.png")
         val bitmap = Bitmap.createBitmap(120, 80, Bitmap.Config.ARGB_8888)
