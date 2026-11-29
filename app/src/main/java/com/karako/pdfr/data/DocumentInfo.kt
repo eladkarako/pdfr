@@ -56,6 +56,18 @@ data class DocumentInfo(
                         DocumentFormats.isImageKind(kind) ||
                         DocumentFormats.isImageKind(format)
                 )
+
+    /** True for TIFF images: multi-page and already page-shaped. */
+    val isTiff: Boolean
+        get() = !isPdf && (
+                fileName.substringAfterLast('.', "").lowercase() in setOf("tif", "tiff") ||
+                        kind.trim().uppercase() in setOf("TIFF", "TIF") ||
+                        format?.trim()?.uppercase() in setOf("TIFF", "TIF")
+                )
+
+    /** True when the source already has page boxes worth preserving. */
+    val isPageable: Boolean
+        get() = isPdf || isTiff
 }
 
 /** The document is encrypted and no password has been supplied yet. */

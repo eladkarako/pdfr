@@ -4,17 +4,23 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import android.util.LruCache
 import com.artifex.mupdf.fitz.Context
+import com.artifex.mupdf.fitz.Device
 import com.artifex.mupdf.fitz.Document
 import com.artifex.mupdf.fitz.DocumentWriter
 import com.artifex.mupdf.fitz.Matrix
 import com.artifex.mupdf.fitz.PDFDocument
 import com.artifex.mupdf.fitz.PDFPage
 import com.artifex.mupdf.fitz.Page
+import com.artifex.mupdf.fitz.Path
 import com.artifex.mupdf.fitz.Rect
 import com.artifex.mupdf.fitz.RectI
+import com.artifex.mupdf.fitz.Story
 import com.artifex.mupdf.fitz.StructuredText
 import com.artifex.mupdf.fitz.android.AndroidDrawDevice
 import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 /** Bounds of a page in MuPDF's page coordinate space (72 dpi points). */
 data class PageBounds(
@@ -285,6 +291,299 @@ class MuPdfDocument private constructor(
     }
 
     /**
+     * Writes a new PDF built from [options] and the open document.
+     *
+     * Unlike [saveAsPdf], this is the general Convert to PDF writer: it can
+     * pick pages, scale them into a content box with margins, choose contain or
+     * cover, and draw optional titles, the date and the page size. Reflowable
+     * documents keep the pagination and font size they have on screen, so the
+     * page range always means the pages the reader sees.
+     *
+     * The result is a normal, unencrypted PDF; the caller can pass it through
+     * qpdf afterwards. Must be called on [MuPdf.dispatcher].
+     */
+    fun writePdf(destination: File, options: PdfWriteOptions): Boolean = synchronized(this) {
+        if (closed) return false
+        if (!options.sizeValid || !options.marginsValid) return false
+        if (options.pages.isEmpty()) return false
+
+        val pageCount = countPages()
+        if (options.pages.any { it < 0 || it >= pageCount }) return false
+
+        val hasTop = !options.topTitle.isNullOrBlank() || options.dateSide != PdfLabelSide.NONE
+        val hasBottom =
+            !options.bottomTitle.isNullOrBlank() || options.sizeSide != PdfLabelSide.NONE
+        val topBand = if (hasTop) LABEL_BAND_PT else 0f
+        val bottomBand = if (hasBottom) LABEL_BAND_PT else 0f
+
+        val temp = File(destination.parentFile, "${destination.name}.part")
+        var writer: DocumentWriter? = null
+        var success = false
+
+        try {
+            temp.delete()
+            val output = DocumentWriter(
+                temp.absolutePath,
+                "pdf",
+                MuPdfConfig.PDF_WRITE_OPTIONS,
+            )
+            writer = output
+
+            for (index in options.pages) {
+                val bounds = pageBounds(index) ?: return false
+                // Keeping the source size means each page can be a different
+                // shape; the margins and label bands are applied per page.
+                val pageWidth = if (options.keepPageSize) bounds.width else options.widthPt
+                val pageHeight = if (options.keepPageSize) bounds.height else options.heightPt
+                val pageFrame = Rect(0f, 0f, pageWidth, pageHeight)
+                val content = Rect(
+                    options.marginLeftPt,
+                    options.marginTopPt + topBand,
+                    pageWidth - options.marginRightPt,
+                    pageHeight - options.marginBottomPt - bottomBand,
+                )
+                if (content.x1 - content.x0 < 1f || content.y1 - content.y0 < 1f) {
+                    return false
+                }
+
+                val contentWidth = content.x1 - content.x0
+                val contentHeight = content.y1 - content.y0
+                val page = runCatching { document.loadPage(index) }.getOrNull()
+                    ?: return false
+                try {
+                    val device = output.beginPage(pageFrame)
+                    try {
+                        val scale = when (options.fit) {
+                            PdfFit.CONTAIN -> minOf(
+                                contentWidth / bounds.width,
+                                contentHeight / bounds.height,
+                            )
+
+                            PdfFit.COVER -> maxOf(
+                                contentWidth / bounds.width,
+                                contentHeight / bounds.height,
+                            )
+                        }
+                        val matrix = Matrix(
+                            scale,
+                            0f,
+                            0f,
+                            scale,
+                            content.x0 + (contentWidth - bounds.width * scale) / 2f -
+                                    bounds.x0 * scale,
+                            content.y0 + (contentHeight - bounds.height * scale) / 2f -
+                                    bounds.y0 * scale,
+                        )
+
+                        clipTo(device, content)
+                        page.run(device, matrix, null)
+                        device.popClip()
+
+                        drawLabels(
+                            device = device,
+                            options = options,
+                            width = pageWidth,
+                            height = pageHeight,
+                            topBand = topBand,
+                            bottomBand = bottomBand,
+                        )
+                        device.close()
+                    } finally {
+                        runCatching { device.destroy() }
+                    }
+                    output.endPage()
+                } finally {
+                    runCatching { page.destroy() }
+                }
+            }
+
+            output.close()
+            writer = null
+
+            if (temp.length() <= 0L) return false
+            if (destination.exists() && !destination.delete()) return false
+            if (!temp.renameTo(destination)) {
+                temp.copyTo(destination, overwrite = true)
+                temp.delete()
+            }
+
+            success = destination.length() > 0L
+            success
+        } catch (_: Throwable) {
+            false
+        } finally {
+            runCatching { writer?.destroy() }
+            runCatching { temp.delete() }
+            if (!success) runCatching { destination.delete() }
+        }
+    }
+
+    /** Clips the writer to [rect] so cover scaling cannot spill into a margin. */
+    private fun clipTo(device: Device, rect: Rect) {
+        val path = Path()
+        try {
+            path.moveTo(rect.x0, rect.y0)
+            path.lineTo(rect.x1, rect.y0)
+            path.lineTo(rect.x1, rect.y1)
+            path.lineTo(rect.x0, rect.y1)
+            path.closePath()
+            device.clipPath(path, false, Matrix.Identity())
+        } finally {
+            runCatching { path.destroy() }
+        }
+    }
+
+    private fun drawLabels(
+        device: Device,
+        options: PdfWriteOptions,
+        width: Float,
+        height: Float,
+        topBand: Float,
+        bottomBand: Float,
+    ) {
+        val sidePad = LABEL_SIDE_PAD_PT
+
+        if (topBand > 0f) {
+            val top = options.marginTopPt
+            val band = Rect(sidePad, top, width - sidePad, top + topBand)
+            val date = options.dateSide
+            if (date != PdfLabelSide.NONE) {
+                drawLabel(
+                    device = device,
+                    text = dateLabel(),
+                    rect = sideLabelRect(band, date, width),
+                    align = if (date == PdfLabelSide.LEFT) "left" else "right",
+                    sizePt = LABEL_FONT_PT,
+                    bold = false,
+                )
+            }
+            options.topTitle?.takeIf { it.isNotBlank() }?.let { title ->
+                drawLabel(
+                    device = device,
+                    text = title,
+                    rect = titleLabelRect(band, date, width),
+                    align = "center",
+                    sizePt = TITLE_FONT_PT,
+                    bold = true,
+                )
+            }
+        }
+
+        if (bottomBand > 0f) {
+            val bottom = height - options.marginBottomPt - bottomBand
+            val band = Rect(sidePad, bottom, width - sidePad, bottom + bottomBand)
+            val side = options.sizeSide
+            if (side != PdfLabelSide.NONE) {
+                drawLabel(
+                    device = device,
+                    text = pageSizeLabel(width, height),
+                    rect = sideLabelRect(band, side, width),
+                    align = if (side == PdfLabelSide.LEFT) "left" else "right",
+                    sizePt = LABEL_FONT_PT,
+                    bold = false,
+                )
+            }
+            options.bottomTitle?.takeIf { it.isNotBlank() }?.let { title ->
+                drawLabel(
+                    device = device,
+                    text = title,
+                    rect = titleLabelRect(band, side, width),
+                    align = "center",
+                    sizePt = TITLE_FONT_PT,
+                    bold = true,
+                )
+            }
+        }
+    }
+
+    /** Space reserved at each side for the date or page-size label. */
+    private fun sideLabelWidth(width: Float): Float =
+        (width * LABEL_SIDE_FRACTION).coerceIn(LABEL_SIDE_MIN_PT, width * LABEL_SIDE_MAX_FRACTION)
+
+    private fun sideLabelRect(band: Rect, side: PdfLabelSide, width: Float): Rect {
+        if (side == PdfLabelSide.NONE) return band
+        val sideWidth = sideLabelWidth(width)
+        return if (side == PdfLabelSide.LEFT) {
+            Rect(band.x0, band.y0, band.x0 + sideWidth, band.y1)
+        } else {
+            Rect(band.x1 - sideWidth, band.y0, band.x1, band.y1)
+        }
+    }
+
+    /**
+     * Keeps the title centred on the page while leaving room for a date or
+     * page-size label, so the two never draw over each other.
+     */
+    private fun titleLabelRect(band: Rect, side: PdfLabelSide, width: Float): Rect {
+        if (side == PdfLabelSide.NONE) return band
+        val inset = sideLabelWidth(width) + LABEL_GAP_PT
+        val left = band.x0 + inset
+        val right = band.x1 - inset
+        return if (right > left) Rect(left, band.y0, right, band.y1) else band
+    }
+
+    /**
+     * Draws one line of text with MuPDF's HTML story engine, which handles
+     * font fallback, shaping and bidi for the optional labels.
+     */
+    private fun drawLabel(
+        device: Device,
+        text: String,
+        rect: Rect,
+        align: String,
+        sizePt: Float,
+        bold: Boolean,
+    ) {
+        val weight = if (bold) "bold" else "normal"
+        val html = "<div style=\"font-family: sans-serif; font-size: ${sizePt}pt; " +
+                "font-weight: $weight; text-align: $align; line-height: 1.2; " +
+                "color: #000000;\">${escapeHtml(text)}</div>"
+        val story = runCatching { Story(html, LABEL_CSS, sizePt) }.getOrNull() ?: return
+        try {
+            // Lay the story out at the origin, then move it into the band.
+            // The default HTML body margin would otherwise consume most of a
+            // one-line band and make Story emit a broken text matrix, so the
+            // user stylesheet removes it.
+            val height = rect.y1 - rect.y0
+            val local = Rect(0f, 0f, rect.x1 - rect.x0, height)
+            runCatching { story.place(local, Rect()) }
+            // Story puts the first baseline about 0.9 em below the top of its
+            // line box, so shifting by half the leftover band space centres
+            // the glyphs vertically without guessing the font ascent.
+            val lineHeight = sizePt * LABEL_LINE_HEIGHT
+            val offset = ((height - lineHeight) / 2f).coerceAtLeast(0f)
+            runCatching {
+                story.draw(device, Matrix.Translate(rect.x0, rect.y0 + offset))
+            }
+        } finally {
+            runCatching { story.destroy() }
+        }
+    }
+
+    private fun dateLabel(): String =
+        SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date())
+
+    private fun pageSizeLabel(width: Float, height: Float): String {
+        val paper = PageSize.paperFor(width, height)?.name
+        val size = PageSize.describe(width, height)
+        return if (paper == null) size else "$paper · $size"
+    }
+
+    private fun escapeHtml(value: String): String = buildString(value.length + 8) {
+        for (char in value) {
+            when (char) {
+                '&' -> append("&amp;")
+                '<' -> append("&lt;")
+                '>' -> append("&gt;")
+                '"' -> append("&quot;")
+                '\'' -> append("&#39;")
+                '\n', '\r' -> append(' ')
+                else -> append(char)
+            }
+        }
+    }
+
+    /**
      * Renders [index] at [targetWidthPx] pixels wide. The returned bitmap may
      * come from the small LRU cache.
      */
@@ -486,6 +785,29 @@ class MuPdfDocument private constructor(
         ?.takeIf { it.isNotEmpty() && !it.equals("null", ignoreCase = true) }
 
     companion object {
+        /** Height reserved above and below the content for optional labels. */
+        private const val LABEL_BAND_PT = 18f
+
+        /** Distance from the page edge to a label. */
+        private const val LABEL_SIDE_PAD_PT = 12f
+
+        private const val LABEL_FONT_PT = 9f
+        private const val TITLE_FONT_PT = 11f
+
+        /** Width of a date or page-size label, as a share of the page. */
+        private const val LABEL_SIDE_FRACTION = 0.24f
+        private const val LABEL_SIDE_MIN_PT = 96f
+        private const val LABEL_SIDE_MAX_FRACTION = 0.4f
+
+        /** Gap between a side label and a centred title. */
+        private const val LABEL_GAP_PT = 6f
+
+        /** CSS line box used by [drawLabel]'s one-line story. */
+        private const val LABEL_LINE_HEIGHT = 1.2f
+
+        /** Removes the HTML body margin that breaks a one-line story band. */
+        private const val LABEL_CSS = "body { margin: 0; padding: 0; }"
+
         /**
          * Rewrite options used by reorder, rotate and metadata writes.
          *

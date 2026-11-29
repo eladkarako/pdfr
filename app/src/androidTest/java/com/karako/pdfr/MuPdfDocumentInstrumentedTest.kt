@@ -13,7 +13,10 @@ import com.karako.pdfr.data.DocumentWrongPasswordException
 import com.karako.pdfr.data.MuPdf
 import com.karako.pdfr.data.MuPdfDocument
 import com.karako.pdfr.data.NormalizeOptions
+import com.karako.pdfr.data.PdfFit
+import com.karako.pdfr.data.PdfLabelSide
 import com.karako.pdfr.data.PdfMetadata
+import com.karako.pdfr.data.PdfWriteOptions
 import com.karako.pdfr.data.Qpdf
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -890,6 +893,226 @@ class MuPdfDocumentInstrumentedTest {
         } finally {
             close(converted)
         }
+    }
+
+    @Test
+    fun writePdfKeepsSourcePageSizesAndDrawsEveryLabel() {
+        val source = pdf("write-keep-source.pdf", 2)
+        val target = File(dir, "write-keep.pdf")
+
+        val doc = open(source)
+        try {
+            assertTrue(
+                onMuPdf {
+                    doc.writePdf(
+                        target,
+                        PdfWriteOptions(
+                            widthPt = 0f,
+                            heightPt = 0f,
+                            pages = intArrayOf(0, 1),
+                            keepPageSize = true,
+                            topTitle = "Top title",
+                            bottomTitle = "Bottom title",
+                            dateSide = PdfLabelSide.LEFT,
+                            sizeSide = PdfLabelSide.RIGHT,
+                        ),
+                    )
+                },
+            )
+        } finally {
+            close(doc)
+        }
+
+        val converted = open(target)
+        try {
+            assertEquals(2, onMuPdf { converted.countPages() })
+            val first = onMuPdf { converted.pageBounds(0) }
+            assertNotNull(first)
+            assertEquals(612f, first!!.width, 1f)
+            assertEquals(792f, first.height, 1f)
+
+            val text = textOf(converted, 0)
+            assertTrue("content missing: $text", text.contains("Fixture page 1"))
+            assertTrue("top title missing: $text", text.contains("Top title"))
+            assertTrue("bottom title missing: $text", text.contains("Bottom title"))
+            assertTrue(
+                "date label missing: $text",
+                Regex("""\d{4}-\d{2}-\d{2}""").containsMatchIn(text),
+            )
+            assertTrue("size label missing: $text", text.contains("LETTER"))
+        } finally {
+            close(converted)
+        }
+    }
+
+    @Test
+    fun writePdfWorksFromAnImage() {
+        val image = File(dir, "write-image.png")
+        val bitmap = Bitmap.createBitmap(120, 80, Bitmap.Config.ARGB_8888)
+        bitmap.eraseColor(Color.rgb(20, 90, 200))
+        image.outputStream().use { out ->
+            assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG, 100, out))
+        }
+        bitmap.recycle()
+        val target = File(dir, "write-image.pdf")
+
+        val doc = open(image)
+        try {
+            assertTrue(onMuPdf { doc.info().isImage })
+            assertEquals(1, onMuPdf { doc.countPages() })
+            val source = onMuPdf { doc.pageBounds(0) }
+            assertNotNull(source)
+            val sourceBounds = source!!
+            assertTrue(
+                onMuPdf {
+                    doc.writePdf(
+                        target,
+                        PdfWriteOptions(
+                            widthPt = sourceBounds.width,
+                            heightPt = sourceBounds.height,
+                            pages = intArrayOf(0),
+                            fit = PdfFit.CONTAIN,
+                        ),
+                    )
+                },
+            )
+        } finally {
+            close(doc)
+        }
+
+        val converted = open(target)
+        try {
+            assertTrue(onMuPdf { converted.info().isPdf })
+            assertEquals(1, onMuPdf { converted.countPages() })
+            val rendered = onMuPdf { converted.renderPage(0, 120) }
+            assertNotNull(rendered)
+            val pixel = rendered!!.bitmap.getPixel(
+                rendered.bitmap.width / 2,
+                rendered.bitmap.height / 2,
+            )
+            assertEquals(20.0, Color.red(pixel).toDouble(), 8.0)
+            assertEquals(90.0, Color.green(pixel).toDouble(), 8.0)
+            assertEquals(200.0, Color.blue(pixel).toDouble(), 8.0)
+        } finally {
+            close(converted)
+        }
+    }
+
+    @Test
+    fun writePdfWorksFromPlainText() {
+        val text = File(dir, "write-notes.txt").apply {
+            writeText(
+                "Convert me from plain text.\n\n" +
+                        "The second paragraph proves the reflowed page was drawn " +
+                        "into the new PDF.",
+            )
+        }
+        val target = File(dir, "write-notes.pdf")
+
+        val doc = open(text)
+        try {
+            assertTrue(doc.isReflowable)
+            assertTrue(onMuPdf { doc.layout(400f, 800f, 11f) })
+            val pages = onMuPdf { doc.countPages() }
+            assertTrue(pages >= 1)
+            val bounds = onMuPdf { doc.pageBounds(0) }
+            assertNotNull(bounds)
+            assertTrue(
+                onMuPdf {
+                    doc.writePdf(
+                        target,
+                        PdfWriteOptions(
+                            widthPt = bounds!!.width,
+                            heightPt = bounds.height,
+                            pages = IntArray(pages) { it },
+                            fit = PdfFit.CONTAIN,
+                        ),
+                    )
+                },
+            )
+        } finally {
+            close(doc)
+        }
+
+        val converted = open(target)
+        try {
+            assertTrue(onMuPdf { converted.info().isPdf })
+            val text0 = textOf(converted, 0)
+            assertTrue("plain text missing: $text0", text0.contains("Convert me from plain text."))
+        } finally {
+            close(converted)
+        }
+    }
+
+    @Test
+    fun writePdfUsesTheRequestedPageSizeAndPageOrder() {
+        val source = pdf("write-resize-source.pdf", 3)
+        val target = File(dir, "write-resize.pdf")
+
+        val doc = open(source)
+        try {
+            assertTrue(
+                onMuPdf {
+                    doc.writePdf(
+                        target,
+                        PdfWriteOptions(
+                            widthPt = 400f,
+                            heightPt = 300f,
+                            pages = intArrayOf(2, 0),
+                            fit = PdfFit.CONTAIN,
+                            marginTopPt = 12f,
+                            marginBottomPt = 12f,
+                            marginLeftPt = 12f,
+                            marginRightPt = 12f,
+                        ),
+                    )
+                },
+            )
+        } finally {
+            close(doc)
+        }
+
+        val converted = open(target)
+        try {
+            assertEquals(2, onMuPdf { converted.countPages() })
+            for (index in 0 until 2) {
+                val bounds = onMuPdf { converted.pageBounds(index) }
+                assertNotNull(bounds)
+                assertEquals(400f, bounds!!.width, 1f)
+                assertEquals(300f, bounds.height, 1f)
+            }
+            assertTrue(textOf(converted, 0).contains("Fixture page 3"))
+            assertTrue(textOf(converted, 1).contains("Fixture page 1"))
+        } finally {
+            close(converted)
+        }
+    }
+
+    @Test
+    fun writePdfRefusesMarginsThatLeaveNoContent() {
+        val source = pdf("write-bad-margins.pdf", 1)
+        val target = File(dir, "write-bad-margins-out.pdf")
+
+        val doc = open(source)
+        try {
+            assertFalse(
+                onMuPdf {
+                    doc.writePdf(
+                        target,
+                        PdfWriteOptions(
+                            widthPt = 200f,
+                            heightPt = 200f,
+                            pages = intArrayOf(0),
+                            marginLeftPt = 120f,
+                            marginRightPt = 120f,
+                        ),
+                    )
+                },
+            )
+        } finally {
+            close(doc)
+        }
+        assertFalse(target.exists())
     }
 
     @Test

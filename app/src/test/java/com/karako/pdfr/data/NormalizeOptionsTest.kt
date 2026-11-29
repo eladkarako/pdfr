@@ -24,6 +24,23 @@ class NormalizeOptionsTest {
     }
 
     @Test
+    fun convertDefaultsEnableEveryLosslessStep() {
+        val options = NormalizeOptions.convertDefaults()
+
+        assertTrue(options.compressStreams)
+        assertTrue(options.decodeAllStreams)
+        assertTrue(options.recompressFlate)
+        assertTrue(options.compressionLevel9)
+        assertFalse(options.optimizeImages)
+        assertTrue(options.newlineBeforeEndstream)
+        assertTrue(options.removeUnreferencedResources)
+        assertTrue(options.externalizeInlineImages)
+        assertTrue(options.linearize)
+        assertTrue(options.pdfA)
+        assertTrue(options.jpegQualityValid)
+    }
+
+    @Test
     fun turningEveryOptionOffDisablesApply() {
         val options = NormalizeOptions(
             compressStreams = false,

@@ -4,7 +4,7 @@ import android.content.res.Resources
 import com.karako.pdfr.R
 
 /**
- * The qpdf transformations exposed by the Normalize action.
+ * The qpdf transformations exposed by Convert to PDF.
  *
  * qpdf applies all of these in a single pass, in its own internal order, so a
  * Normalize run never has to write and reopen intermediate PDFs. The flags
@@ -58,6 +58,24 @@ data class NormalizeOptions(
         const val MIN_JPEG_QUALITY = 0
         const val MAX_JPEG_QUALITY = 100
         const val DEFAULT_JPEG_QUALITY = 70
+
+        /**
+         * The Convert to PDF starting point: every lossless transformation is
+         * on, and image optimisation is off because it is the only lossy step.
+         */
+        fun convertDefaults(): NormalizeOptions = NormalizeOptions(
+            compressStreams = true,
+            decodeAllStreams = true,
+            recompressFlate = true,
+            compressionLevel9 = true,
+            optimizeImages = false,
+            jpegQuality = DEFAULT_JPEG_QUALITY,
+            newlineBeforeEndstream = true,
+            removeUnreferencedResources = true,
+            externalizeInlineImages = true,
+            linearize = true,
+            pdfA = true,
+        )
 
         /**
          * The Normalize dialog's starting options, read from resources.

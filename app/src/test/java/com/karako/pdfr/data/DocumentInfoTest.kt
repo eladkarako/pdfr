@@ -35,6 +35,28 @@ class DocumentInfoTest {
     }
 
     @Test
+    fun tiffIsPageableButOtherImagesAreNot() {
+        val tiff = DocumentInfo(
+            fileName = "scan.tiff",
+            sizeBytes = 0,
+            pageCount = 3,
+            kind = "TIFF",
+        )
+        val png = DocumentInfo(
+            fileName = "photo.png",
+            sizeBytes = 0,
+            pageCount = 1,
+            kind = "PNG",
+        )
+
+        assertTrue(tiff.isTiff)
+        assertTrue(tiff.isPageable)
+        assertFalse(png.isTiff)
+        assertFalse(png.isPageable)
+        assertTrue(info("PDF").isPageable)
+    }
+
+    @Test
     fun metadataPresenceIsReported() {
         assertFalse(info("PDF").hasMetadata)
         assertTrue(info("PDF").copy(title = "A title").hasMetadata)
