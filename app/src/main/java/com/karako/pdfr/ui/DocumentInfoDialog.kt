@@ -171,7 +171,7 @@ internal fun DocumentInfoDialog(
                                     ),
                                 )
                             },
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f).dpadFocusTraversal(),
                             singleLine = true,
                             label = { Text(stringResource(R.string.file_name)) },
                             isError = !draft.fileNameValid,
@@ -181,6 +181,7 @@ internal fun DocumentInfoDialog(
                             } else {
                                 null
                             },
+                            keyboardOptions = dpadKeyboardOptions(),
                         )
                         ValueTextField(
                             value = draft.extension,
@@ -369,9 +370,11 @@ private fun MetadataTextField(
         onValueChange = { onChange(it.take(DocumentMetadataDraft.MAX_FIELD_VALUE_LENGTH)) },
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = 8.dp),
+            .padding(top = 8.dp)
+            .dpadFocusTraversal(),
         label = { Text(label) },
         textStyle = monospaceFieldStyle(),
+        keyboardOptions = dpadKeyboardOptions(),
     )
 }
 

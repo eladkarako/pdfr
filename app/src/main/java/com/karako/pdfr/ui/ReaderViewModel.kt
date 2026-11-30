@@ -34,6 +34,7 @@ import com.karako.pdfr.data.TextSettings
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -537,11 +538,14 @@ class ReaderViewModel(
 
         monospace =
             savedState.get<Boolean>(ReaderConfig.KEY_MONO) ?: readerDefaults.monospace
-        val lastModified = savedState.get<Long>(ReaderConfig.KEY_MTIME)
-            ?: file.lastModified().takeIf { it > 0L }
+        val savedModified = savedState.get<Long>(ReaderConfig.KEY_MTIME)
 
         _state.value = ReaderState.Loading(name)
         openJob = viewModelScope.launch {
+            val lastModified = savedModified
+                ?: withContext(Dispatchers.IO) {
+                    file.lastModified().takeIf { it > 0L }
+                }
             load(
                 file = file,
                 displayName = name,
@@ -635,7 +639,9 @@ class ReaderViewModel(
             null
         }
         val effectiveModified = sidecarModified ?: lastModified
-        effectiveModified?.takeIf { it > 0L }?.let { file.setLastModified(it) }
+        effectiveModified?.takeIf { it > 0L }?.let { modified ->
+            withContext(Dispatchers.IO) { file.setLastModified(modified) }
+        }
 
         // The reader resets its zoom when the document changes, so the first
         // layout must be built for 100% as well, not for the previous file's
@@ -674,7 +680,7 @@ class ReaderViewModel(
                     if (copy != null) {
                         // qpdf produced a copy MuPDF cannot open. Remove it and
                         // keep reading the encrypted original.
-                        copy.delete()
+                        withContext(Dispatchers.IO) { copy.delete() }
                         decryptedCopy = null
                         source = file
                         sourcePassword = password
@@ -856,7 +862,10 @@ class ReaderViewModel(
         } finally {
             // A decrypted copy only becomes the document after it opens. On
             // every failure path the encrypted original is still intact.
-            if (!adopted) decryptedCopy?.delete()
+            if (!adopted) {
+                val copy = decryptedCopy
+                withContext(Dispatchers.IO + NonCancellable) { copy?.delete() }
+            }
         }
     }
 
@@ -1108,10 +1117,13 @@ class ReaderViewModel(
                         raw.copyTo(target, overwrite = true)
                     }
                 }
-                raw.delete()
+                val rawFile = raw
                 raw = null
+                withContext(Dispatchers.IO) { rawFile?.delete() }
 
-                ready.lastModified?.takeIf { it > 0L }?.let { target.setLastModified(it) }
+                ready.lastModified?.takeIf { it > 0L }?.let { modified ->
+                    withContext(Dispatchers.IO) { target.setLastModified(modified) }
+                }
                 withContext(Dispatchers.IO) {
                     val createdIso = ready.info.fileCreated
                         ?.takeIf { it > 0L }
@@ -1139,7 +1151,7 @@ class ReaderViewModel(
                     MuPdf.execute { DocumentStore.discard(ready.file) }
                     _messages.tryEmit(localizedString(R.string.convert_done))
                 } else {
-                    target.delete()
+                    withContext(Dispatchers.IO) { target.delete() }
                     output = null
                     _messages.tryEmit(localizedString(R.string.convert_failed))
                 }
@@ -1148,8 +1160,10 @@ class ReaderViewModel(
             } catch (_: Exception) {
                 _messages.tryEmit(localizedString(R.string.convert_failed))
             } finally {
-                raw?.delete()
-                output?.delete()
+                withContext(Dispatchers.IO + NonCancellable) {
+                    raw?.delete()
+                    output?.delete()
+                }
                 _busy.value = false
             }
         }
@@ -1230,7 +1244,9 @@ class ReaderViewModel(
                         return@launch
                     }
 
-                    modified?.takeIf { it > 0L }?.let { target.setLastModified(it) }
+                    modified?.takeIf { it > 0L }?.let { modifiedTime ->
+                        withContext(Dispatchers.IO) { target.setLastModified(modifiedTime) }
+                    }
                     // PDF metadata itself is in the bytes; the birth and
                     // modified times live beside the rewritten cache file.
                     withContext(Dispatchers.IO) {
@@ -1312,7 +1328,7 @@ class ReaderViewModel(
             } catch (_: Exception) {
                 _messages.tryEmit(localizedString(R.string.metadata_failed))
             } finally {
-                output?.delete()
+                withContext(Dispatchers.IO + NonCancellable) { output?.delete() }
                 _busy.value = false
             }
         }
@@ -1476,7 +1492,7 @@ class ReaderViewModel(
                     MuPdf.execute { DocumentStore.discard(ready.file) }
                     _messages.tryEmit(localizedString(kind.doneMessage))
                 } else {
-                    created.delete()
+                    withContext(Dispatchers.IO) { created.delete() }
                     output = null
                     _messages.tryEmit(localizedString(R.string.rewrite_failed))
                 }
@@ -1485,7 +1501,7 @@ class ReaderViewModel(
             } catch (_: Exception) {
                 _messages.tryEmit(localizedString(R.string.rewrite_failed))
             } finally {
-                output?.delete()
+                withContext(Dispatchers.IO + NonCancellable) { output?.delete() }
                 _busy.value = false
             }
         }

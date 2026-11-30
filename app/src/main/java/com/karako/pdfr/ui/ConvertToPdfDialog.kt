@@ -453,17 +453,19 @@ internal fun ConvertToPdfDialog(
                 OutlinedTextField(
                     value = topTitle,
                     onValueChange = { topTitle = it.take(MAX_TITLE_LENGTH) },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().dpadFocusTraversal(),
                     singleLine = true,
                     label = { Text(stringResource(R.string.convert_top_title)) },
+                    keyboardOptions = dpadKeyboardOptions(),
                 )
                 Spacer(Modifier.height(8.dp))
                 OutlinedTextField(
                     value = bottomTitle,
                     onValueChange = { bottomTitle = it.take(MAX_TITLE_LENGTH) },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().dpadFocusTraversal(),
                     singleLine = true,
                     label = { Text(stringResource(R.string.convert_bottom_title)) },
+                    keyboardOptions = dpadKeyboardOptions(),
                 )
                 Spacer(Modifier.height(8.dp))
                 LabelSideOption(

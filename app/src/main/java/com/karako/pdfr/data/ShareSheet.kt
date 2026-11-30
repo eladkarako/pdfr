@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.Intent
 import androidx.core.content.FileProvider
 import com.karako.pdfr.R
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.io.File
 
 object ShareSheet {
@@ -17,8 +19,11 @@ object ShareSheet {
      * When the reader edited the display name (or extension), a copy with that
      * name is shared; the cache file itself keeps the internal suffix MuPDF
      * needs. [lastModified] is carried onto that copy where possible.
+     *
+     * The copy is written on [Dispatchers.IO]; only the chooser itself returns
+     * to the main thread, so sharing a large file never blocks the UI.
      */
-    fun shareDocument(
+    suspend fun shareDocument(
         context: Context,
         file: File,
         mimeType: String,
@@ -26,9 +31,11 @@ object ShareSheet {
         lastModified: Long? = null,
     ) {
         val shared = if (displayName != file.name) {
-            runCatching {
-                DocumentStore.shareCopy(context, file, displayName, lastModified)
-            }.getOrDefault(file)
+            withContext(Dispatchers.IO) {
+                runCatching {
+                    DocumentStore.shareCopy(context, file, displayName, lastModified)
+                }.getOrDefault(file)
+            }
         } else {
             file
         }

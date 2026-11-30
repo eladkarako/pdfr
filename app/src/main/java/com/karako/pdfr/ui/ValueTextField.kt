@@ -59,14 +59,14 @@ internal fun ValueTextField(
         OutlinedTextField(
             value = value,
             onValueChange = onValueChange,
-            modifier = modifier,
+            modifier = modifier.dpadFocusTraversal(),
             enabled = enabled,
             singleLine = singleLine,
             label = label,
             placeholder = placeholder,
             isError = isError,
             supportingText = tip,
-            keyboardOptions = keyboardOptions,
+            keyboardOptions = dpadKeyboardOptions(keyboardOptions),
             keyboardActions = keyboardActions,
             textStyle = monospaceFieldStyle().copy(textAlign = TextAlign.Left),
         )

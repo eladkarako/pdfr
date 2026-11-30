@@ -6,6 +6,8 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
+import android.os.Handler
+import android.os.Looper
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -215,13 +217,15 @@ fun ReaderApp(
     val shareDocument = {
         val ready = state as? ReaderState.Ready
         if (ready != null) {
-            ShareSheet.shareDocument(
-                context = context,
-                file = ready.file,
-                mimeType = ready.mimeType,
-                displayName = ready.displayName,
-                lastModified = ready.lastModified,
-            )
+            scope.launch {
+                ShareSheet.shareDocument(
+                    context = context,
+                    file = ready.file,
+                    mimeType = ready.mimeType,
+                    displayName = ready.displayName,
+                    lastModified = ready.lastModified,
+                )
+            }
         }
     }
     val editInfo = {
@@ -448,6 +452,10 @@ fun ReaderApp(
                                             },
                                             enabled = !busy,
                                         )
+                                        // Save as is the first output action, so a
+                                        // divider keeps it apart from the entries
+                                        // that only open or describe the document.
+                                        HorizontalDivider()
                                         AccessibleDropdownMenuItem(
                                             text = { Text(saveAsLabel) },
                                             leadingIcon = { MenuIcon(R.drawable.ic_save) },
@@ -739,13 +747,10 @@ fun ReaderApp(
                                             onClick = {
                                                 showOverflowMenu = false
                                                 // Remove the task first so the
-                                                // launcher has nothing to resume, then
-                                                // end the process. PDFr has no service,
-                                                // but this also stops its reader, qpdf
-                                                // and metadata threads and the native
-                                                // contexts they own.
-                                                context.findActivity()?.finishAndRemoveTask()
-                                                exitProcess(0)
+                                                // launcher has nothing to resume,
+                                                // then end the process once the
+                                                // task record is really gone.
+                                                exitTask(context)
                                             },
                                             enabled = !busy,
                                         )
@@ -1772,6 +1777,20 @@ private fun Context.findActivity(): Activity? {
     return null
 }
 
+/**
+ * Removes PDFr's task and then ends the process.
+ *
+ * [Activity.finishAndRemoveTask] is asynchronous. Killing the process in the
+ * same frame can leave a blank task in recents, so the exit is posted after the
+ * task removal has had a chance to run. The delay is short enough to feel
+ * immediate but still guarantees the MuPDF and qpdf threads are stopped even
+ * when the launcher would otherwise keep the process cached.
+ */
+private fun exitTask(context: Context) {
+    context.findActivity()?.finishAndRemoveTask()
+    Handler(Looper.getMainLooper()).postDelayed({ exitProcess(0) }, 250)
+}
+
 internal fun copyToClipboard(
     context: Context,
     text: String,
@@ -1985,7 +2004,7 @@ private fun PasswordField(
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().dpadFocusTraversal(),
         singleLine = true,
         label = { Text(label) },
         isError = isError,
@@ -2010,9 +2029,11 @@ private fun PasswordField(
                 )
             }
         },
-        keyboardOptions = KeyboardOptions(
-            keyboardType = KeyboardType.Password,
-            imeAction = ImeAction.Done,
+        keyboardOptions = dpadKeyboardOptions(
+            KeyboardOptions(
+                keyboardType = KeyboardType.Password,
+                imeAction = ImeAction.Done,
+            ),
         ),
         keyboardActions = KeyboardActions(onDone = { onDone() }),
     )

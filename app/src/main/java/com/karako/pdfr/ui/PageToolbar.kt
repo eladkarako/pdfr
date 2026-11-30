@@ -286,6 +286,7 @@ private fun PageNumberBox(controller: PageController, enabled: Boolean) {
             },
             modifier = Modifier
                 .width(48.dp)
+                .dpadFocusTraversal()
                 .onFocusChanged { state ->
                     if (state.isFocused) {
                         editing = true
@@ -309,9 +310,11 @@ private fun PageNumberBox(controller: PageController, enabled: Boolean) {
                 textAlign = TextAlign.Center,
             ),
             cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Number,
-                imeAction = ImeAction.Done,
+            keyboardOptions = dpadKeyboardOptions(
+                KeyboardOptions(
+                    keyboardType = KeyboardType.Number,
+                    imeAction = ImeAction.Done,
+                ),
             ),
             keyboardActions = KeyboardActions(
                 onDone = {
