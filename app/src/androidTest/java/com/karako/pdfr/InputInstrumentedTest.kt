@@ -5,11 +5,13 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.Rect
 import android.net.Uri
+import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.accessibility.AccessibilityNodeInfo
+import android.view.inputmethod.InputMethodManager
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -50,6 +52,10 @@ class InputInstrumentedTest {
     private val exitLabel get() = context.getString(R.string.exit)
     private val emptyTitle get() = context.getString(R.string.empty_title)
     private val saveAsLabel get() = context.getString(R.string.save_as)
+    private val saveAsPdfLabel get() = context.getString(R.string.save_as_named, "PDF")
+    private val shareLabel get() = context.getString(R.string.share_document)
+    private val infoLabel get() = context.getString(R.string.document_info)
+    private val settingsLabel get() = context.getString(R.string.settings_open)
     private val convertLabel get() = context.getString(R.string.convert_to_pdf)
     private val convertTitle get() = context.getString(R.string.convert_title)
     private val convertBody get() = context.getString(R.string.convert_body)
@@ -447,9 +453,294 @@ class InputInstrumentedTest {
         }
     }
 
+    /**
+     * Up and Down must leave a single-line field instead of being kept for the
+     * caret. The Convert dialog opens on its Pages field, so without this a
+     * remote could never reach the Cancel and Write PDF buttons, and a hardware
+     * keyboard on a phone would be trapped in the field as well.
+     */
+    @Test
+    fun dpadDownLeavesTheConvertPagesField() {
+        AppSettings.setLanguageTag(context, AppSettings.SYSTEM_LANGUAGE)
+        val fixture = File(context.cacheDir, "convert-dpad-${System.nanoTime()}.pdf")
+        TestPdfWriter.write(fixture, listOf("Convert dpad fixture"))
+        val intent = Intent(context, MainActivity::class.java)
+            .setAction(Intent.ACTION_VIEW)
+            .setData(Uri.fromFile(fixture))
+
+        try {
+            ActivityScenario.launch<MainActivity>(intent).use { scenario ->
+                waitForWindowFocus(scenario)
+                Thread.sleep(500)
+                waitForAppWindow()
+
+                assertNotNull(
+                    "the fixture never opened",
+                    waitForNode(attempts = 100) {
+                        it.contentDescription?.toString() == saveAsLabel && it.isEnabled
+                    },
+                )
+
+                val menu = findNode(waitForAppWindow()) {
+                    it.contentDescription?.toString() == menuLabel
+                }
+                assertNotNull(menu)
+                assertTrue(menu!!.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+
+                val convertText = waitForNode { it.text?.toString() == convertLabel }
+                assertNotNull("the Convert menu entry is missing", convertText)
+                val convert = clickableAncestor(convertText!!)
+                assertNotNull("Convert is not exposed as a clickable row", convert)
+                assertTrue(convert!!.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+                assertNotNull(
+                    "the Convert dialog did not open",
+                    waitForNode { it.text?.toString() == convertTitle },
+                )
+
+                val field = waitForNode { it.isEditable && it.text?.toString() == "1" }
+                assertNotNull("the Pages field is missing", field)
+                tapNode(field!!, InputDevice.SOURCE_TOUCHSCREEN)
+                assertNotNull(
+                    "the Pages field did not take input focus",
+                    waitForNode(attempts = 20) { it.isEditable && it.isFocused },
+                )
+                hideDialogKeyboard(scenario)
+
+                sendDpadToWindow(KeyEvent.KEYCODE_DPAD_DOWN)
+                assertTrue(
+                    "Down kept the focus in the Pages field",
+                    waitForNodeGone(attempts = 20) { it.isEditable && it.isFocused },
+                )
+                assertNotNull(
+                    "Down closed the Convert dialog",
+                    waitForNode { it.text?.toString() == convertTitle },
+                )
+            }
+        } finally {
+            fixture.delete()
+        }
+    }
+
+    /**
+     * Up must leave the field as well, so a remote or a keyboard can move back
+     * instead of being trapped. A margin field has another control above it,
+     * unlike the Pages field at the very top of the form.
+     */
+    @Test
+    fun dpadUpLeavesAConvertMarginField() {
+        withConvertDialog { scenario ->
+            val field = focusAMarginField(scenario)
+            val before = boundsOf(field)
+
+            sendDpadToWindow(KeyEvent.KEYCODE_DPAD_UP)
+            val focused = waitForNode(attempts = 30) {
+                it.isFocused && boundsOf(it) != before
+            }
+            assertNotNull(
+                "Up kept the focus on the same margin field; ${editableSummary()}",
+                focused,
+            )
+            assertNotNull(
+                "Up closed the Convert dialog",
+                waitForNode { it.text?.toString() == convertTitle },
+            )
+        }
+    }
+
+    /**
+     * The margin fields are single-line as well, and they sit between the page
+     * range and the buttons, so a remote has to be able to walk out of them too.
+     * The next control is often another margin field, so this compares the
+     * focused bounds instead of assuming the next stop is not editable.
+     */
+    @Test
+    fun dpadDownLeavesAConvertMarginField() {
+        withConvertDialog { scenario ->
+            val field = focusAMarginField(scenario)
+            val before = boundsOf(field)
+
+            sendDpadToWindow(KeyEvent.KEYCODE_DPAD_DOWN)
+            val focused = waitForNode(attempts = 30) {
+                it.isFocused && boundsOf(it) != before
+            }
+            assertNotNull(
+                "Down kept the focus on the same margin field; ${editableSummary()}",
+                focused,
+            )
+            assertNotNull(
+                "Down closed the Convert dialog",
+                waitForNode { it.text?.toString() == convertTitle },
+            )
+        }
+    }
+
+    /**
+     * Leaving the field must land on an actual control, not on the decoration
+     * around the text. The next control below the Pages field is the Page size
+     * switch, which is not editable.
+     */
+    @Test
+    fun dpadDownFromThePagesFieldFocusesAControlNotAnotherField() {
+        withConvertDialog { scenario ->
+            val field = waitForNode { it.isEditable && it.text?.toString() == "1" }
+            assertNotNull("the Pages field is missing", field)
+            tapNode(field!!, InputDevice.SOURCE_TOUCHSCREEN)
+            assertNotNull(
+                "the Pages field did not take input focus",
+                waitForNode(attempts = 20) { it.isEditable && it.isFocused },
+            )
+            hideDialogKeyboard(scenario)
+
+            sendDpadToWindow(KeyEvent.KEYCODE_DPAD_DOWN)
+            assertTrue(
+                "Down kept the focus in the Pages field",
+                waitForNodeGone(attempts = 20) { it.isEditable && it.isFocused },
+            )
+            val focused = findNode(waitForAppWindow()) { it.isFocused }
+            assertNotNull("Down did not focus another control", focused)
+            assertFalse(
+                "Down moved to another text field instead of the next control",
+                focused!!.isEditable,
+            )
+            assertNotNull(
+                "Down closed the Convert dialog",
+                waitForNode { it.text?.toString() == convertTitle },
+            )
+        }
+    }
+
+    /**
+     * The overflow menu mirrors the toolbar, so with a document open the rows
+     * must stay Share → Document info → Open → Save as → Convert.
+     */
+    @Test
+    fun overflowMenuKeepsTheDocumentRowsInOrder() {
+        withDocument { _ ->
+            openOverflowWithPointer()
+
+            val order = menuRowsInOrder()
+            assertEquals(
+                "the document rows must keep the toolbar order",
+                listOf(shareLabel, infoLabel, openLabel, saveAsPdfLabel, convertLabel),
+                order.take(5),
+            )
+        }
+    }
+
+    /**
+     * Settings and Exit are the last rows and stay below the document actions,
+     * so the menu can scroll to them without mixing them into the file actions.
+     */
+    @Test
+    fun settingsAndExitSitBelowTheDocumentActions() {
+        withDocument { _ ->
+            openOverflowWithPointer()
+
+            val order = menuRowsInOrder()
+            val convert = order.indexOf(convertLabel)
+            val settings = order.indexOf(settingsLabel)
+            val exit = order.indexOf(exitLabel)
+            assertTrue("Convert must be present; saw $order", convert >= 0)
+            assertTrue("Settings must sit below Convert; saw $order", settings > convert)
+            assertTrue("Exit must sit below Settings; saw $order", exit > settings)
+        }
+    }
+
+    /** Exit is always offered once a document is open, even when busy is false. */
+    @Test
+    fun exitRowStaysEnabledWithADocument() {
+        withDocument { _ ->
+            openOverflowWithPointer()
+
+            val exitText = waitForNode { it.text?.toString() == exitLabel }
+            assertNotNull("the Exit row is missing", exitText)
+            val row = clickableAncestor(exitText!!)
+            assertNotNull("Exit is not exposed as a clickable row", row)
+            assertTrue("Exit must stay enabled with a document open", row!!.isEnabled)
+        }
+    }
+
     // ------------------------------------------------------------------
     // Helpers
     // ------------------------------------------------------------------
+
+    /** Opens a one-page PDF and fails unless the reader accepts it. */
+    private fun withDocument(body: (ActivityScenario<MainActivity>) -> Unit) {
+        AppSettings.setLanguageTag(context, AppSettings.SYSTEM_LANGUAGE)
+        val fixture = File(context.cacheDir, "menu-${System.nanoTime()}.pdf")
+        TestPdfWriter.write(fixture, listOf("Menu fixture"))
+        val intent = Intent(context, MainActivity::class.java)
+            .setAction(Intent.ACTION_VIEW)
+            .setData(Uri.fromFile(fixture))
+
+        try {
+            ActivityScenario.launch<MainActivity>(intent).use { scenario ->
+                waitForWindowFocus(scenario)
+                Thread.sleep(500)
+                waitForAppWindow()
+                assertNotNull(
+                    "the fixture never opened",
+                    waitForNode(attempts = 100) {
+                        it.contentDescription?.toString() == saveAsLabel && it.isEnabled
+                    },
+                )
+                body(scenario)
+            }
+        } finally {
+            fixture.delete()
+        }
+    }
+
+    /** Opens the Convert dialog from a one-page document and runs [body]. */
+    private fun withConvertDialog(body: (ActivityScenario<MainActivity>) -> Unit) {
+        withDocument { scenario ->
+            openOverflowWithPointer()
+            val convertText = waitForNode { it.text?.toString() == convertLabel }
+            assertNotNull("the Convert menu entry is missing", convertText)
+            val convert = clickableAncestor(convertText!!)
+            assertNotNull("Convert is not exposed as a clickable row", convert)
+            assertTrue(convert!!.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+            assertNotNull(
+                "the Convert dialog did not open",
+                waitForNode { it.text?.toString() == convertTitle },
+            )
+            body(scenario)
+        }
+    }
+
+    private fun openOverflowWithPointer() {
+        val menu = findNode(waitForAppWindow()) {
+            it.contentDescription?.toString() == menuLabel
+        }
+        assertNotNull("the overflow button is missing", menu)
+        assertTrue(menu!!.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+        assertNotNull(
+            "the overflow menu did not open",
+            waitForNode { it.text?.toString() == convertLabel },
+        )
+    }
+
+    /**
+     * Returns the menu captions in on-screen order. Only the rows the tests care
+     * about are read, so an icon or a section heading cannot shift the list.
+     */
+    private fun menuRowsInOrder(): List<String> {
+        val wanted = listOf(
+            shareLabel,
+            infoLabel,
+            openLabel,
+            saveAsPdfLabel,
+            convertLabel,
+            settingsLabel,
+            exitLabel,
+        )
+        val found = mutableListOf<Pair<Int, String>>()
+        for (label in wanted) {
+            val node = waitForNode(attempts = 20) { it.text?.toString() == label }
+            if (node != null) found += boundsOf(node).top to label
+        }
+        return found.sortedBy { it.first }.map { it.second }
+    }
 
     private fun withReader(body: (ActivityScenario<MainActivity>) -> Unit) {
         AppSettings.setLanguageTag(context, AppSettings.SYSTEM_LANGUAGE)
@@ -480,6 +771,111 @@ class InputInstrumentedTest {
         instrumentation.sendKeyDownUpSync(keyCode)
         instrumentation.waitForIdleSync()
         Thread.sleep(150)
+    }
+
+    /**
+     * Sends a direction to whichever window owns focus. A dialog has its own
+     * window, so [Activity.hasWindowFocus] is false while it is up and
+     * [sendDpad] would time out; the instrumentation still delivers the key to
+     * the focused dialog.
+     */
+    private fun sendDpadToWindow(keyCode: Int) {
+        instrumentation.sendKeyDownUpSync(keyCode)
+        instrumentation.waitForIdleSync()
+        Thread.sleep(150)
+    }
+
+    /**
+     * Focuses the first margin field by walking the D-pad from the Pages field.
+     *
+     * The Convert form is taller than a phone screen, so the margins are below
+     * the fold. Walking there with the D-pad is also the behaviour under test:
+     * Compose scrolls the newly focused field into view. The keyboard is hidden
+     * again because focusing an editable field on a phone asks for it.
+     */
+    private fun focusAMarginField(scenario: ActivityScenario<MainActivity>): AccessibilityNodeInfo {
+        val pages = waitForNode { it.isEditable && it.text?.toString() == "1" }
+        assertNotNull("the Pages field is missing", pages)
+        tapNode(pages!!, InputDevice.SOURCE_TOUCHSCREEN)
+        assertNotNull(
+            "the Pages field did not take input focus",
+            waitForNode(attempts = 20) { it.isEditable && it.isFocused },
+        )
+        hideDialogKeyboard(scenario)
+
+        repeat(16) {
+            val margin = findNode(waitForAppWindow()) {
+                it.isEditable && it.isFocused && it.text?.toString() == "0"
+            }
+            if (margin != null) {
+                hideDialogKeyboard(scenario)
+                return findNode(waitForAppWindow()) {
+                    it.isEditable && it.isFocused && it.text?.toString() == "0"
+                } ?: margin
+            }
+            sendDpadToWindow(KeyEvent.KEYCODE_DPAD_DOWN)
+        }
+        error("the D-pad never reached a margin field; ${editableSummary()}")
+    }
+
+    /** Describes the focused and editable nodes, for a failure message. */
+    private fun editableSummary(): String {
+        val root = runCatching { waitForAppWindow() }.getOrNull() ?: return "no window"
+        val focused = findNode(root) { it.isFocused }
+        val focusedText = if (focused == null) "none" else
+            "'${focused.text}'@${boundsOf(focused)}"
+        return "focused=$focusedText " +
+            findNodes(root) { it.isEditable }.joinToString(prefix = "editable=[", postfix = "]") {
+                "'${it.text}'@${boundsOf(it)}"
+            }
+    }
+
+    /**
+     * Dismisses the soft keyboard without clearing the field's focus.
+     *
+     * An open IME consumes Up and Down before Compose sees them, which is the
+     * normal text-editing behaviour while typing. The D-pad case is the one
+     * where the keyboard is down (a TV remote, or a hardware keyboard with the
+     * on-screen keyboard dismissed), so the test puts the app in that state
+     * before pressing a direction.
+     */
+    private fun hideSoftKeyboard(scenario: ActivityScenario<MainActivity>) {
+        val manager = context.getSystemService(InputMethodManager::class.java)
+        scenario.onActivity { activity ->
+            manager.hideSoftInputFromWindow(activity.window.decorView.windowToken, 0)
+        }
+        instrumentation.waitForIdleSync()
+        Thread.sleep(300)
+    }
+
+    /**
+     * Hides the soft keyboard that belongs to the dialog window.
+     *
+     * [hideSoftKeyboard] targets the activity's window token, which cannot hide
+     * an IME attached to a dialog. If the keyboard is still up, one Back press
+     * is consumed by the IME rather than by the dialog, so the Convert dialog
+     * stays open.
+     */
+    private fun hideDialogKeyboard(scenario: ActivityScenario<MainActivity>) {
+        hideSoftKeyboard(scenario)
+        if (!isImeShown()) return
+        shell("input keyevent 4")
+        instrumentation.waitForIdleSync()
+        Thread.sleep(400)
+    }
+
+    /** True while `dumpsys input_method` reports the soft keyboard as shown. */
+    private fun isImeShown(): Boolean {
+        val match = Regex("mInputShown=(true|false)").find(shell("dumpsys input_method"))
+            ?: return false
+        return match.groupValues[1] == "true"
+    }
+
+    private fun shell(command: String): String {
+        val descriptor = instrumentation.uiAutomation.executeShellCommand(command)
+        return ParcelFileDescriptor.AutoCloseInputStream(descriptor).use {
+            it.readBytes().toString(Charsets.UTF_8)
+        }
     }
 
     private fun sendKeyPair(scenario: ActivityScenario<MainActivity>, keyCode: Int) {
@@ -556,6 +952,20 @@ class InputInstrumentedTest {
             return match
         }
         return null
+    }
+
+    /** Depth-first collect of every node that matches [predicate]. */
+    private fun findNodes(
+        root: AccessibilityNodeInfo,
+        predicate: (AccessibilityNodeInfo) -> Boolean,
+    ): List<AccessibilityNodeInfo> {
+        val matches = mutableListOf<AccessibilityNodeInfo>()
+        if (predicate(root)) matches += root
+        for (index in 0 until root.childCount) {
+            val child = root.getChild(index) ?: continue
+            matches += findNodes(child, predicate)
+        }
+        return matches
     }
 
     /**
