@@ -342,7 +342,9 @@ by default the value `system` would match your device's language (or fallback to
   → Info → Open → Save → Menu and then the page bar in every language (the
   toolbar never mirrors; the page bar follows its direction setting). Android TV
   is supported through the leanback launcher entry and a 320x180 banner, and the
-  dialogs scroll with a D-pad remote.
+  dialogs scroll with a D-pad remote. Up and Down leave a single-line field
+  instead of being kept for the caret, so a remote or a hardware keyboard can
+  always move on to the dialog buttons; Left and Right still move the caret.
 - 🔀 **Reorder pages** (PDF only): enter `1-3,7,9-14,3` to list the pages to keep,
   in the order you want them. Pages you leave out are deleted, spaces and
   punctuation are ignored, and repeats are kept, so listing a page twice
@@ -580,13 +582,25 @@ tools\run-instrumented-tests.bat
 tools\manual-testing.bat
 ```
 
-📺 Android TV checks use the same APK and a leanback AVD:
+📺 Android TV checks use the same APK and a leanback AVD. Only one AVD runs at a
+time because each one is a large RAM consumer, so stop the phone AVD before
+starting the TV one:
 
 ```bat
+tools\stop-emulator.bat
 tools\create-tv-avd.bat
 tools\start-emulator.bat pdfr_tv
 tools\run-instrumented-tests.bat com.karako.pdfr.TvSupportInstrumentedTest
+tools\run-instrumented-tests.bat com.karako.pdfr.TvInputInstrumentedTest
 ```
+
+`TvSupportInstrumentedTest` reads the manifest (leanback entry, banner, RTL) and
+runs on both AVDs. `TvInputInstrumentedTest` needs the television UI mode: it
+starts the reader from the leanback launcher and drives the D-pad through the
+toolbar, the overflow menu, Settings and the Convert dialog. On the phone AVD
+those cases are reported as skipped. `start-emulator.bat` refuses to add a
+second device and `run-instrumented-tests.bat` refuses to guess between two, so
+the phone and TV AVDs never run together.
 
 🧾 The instrumented tests generate their own PDFs at runtime (including a
 password-protected one), so no test binaries are checked in. For manual
