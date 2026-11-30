@@ -97,10 +97,21 @@ boot.
 Creates the Android TV emulator used for the D-pad and leanback checks.
 
 ```bat
+tools\stop-emulator.bat
 tools\create-tv-avd.bat
 tools\start-emulator.bat pdfr_tv
 tools\run-instrumented-tests.bat com.karako.pdfr.TvSupportInstrumentedTest
+tools\run-instrumented-tests.bat com.karako.pdfr.TvInputInstrumentedTest
 ```
+
+Stop the phone AVD first: each AVD is a large RAM consumer and the test runner
+uses the first connected device. `start-emulator.bat` refuses to add a second
+device, and `run-instrumented-tests.bat` refuses to choose between two.
+
+`TvSupportInstrumentedTest` only reads the manifest, so it also runs on the
+phone AVD. `TvInputInstrumentedTest` needs television UI mode, starts the reader
+from the leanback launcher and drives the D-pad through the overflow menu,
+Settings and the Convert dialog; it is reported as skipped on a phone.
 
 It asks `sdkmanager` for the newest `android-tv`/`x86_64` system image (currently
 `android-36`, because Android TV does not publish an x86_64 image for every
@@ -131,7 +142,9 @@ tools\start-emulator.bat pdfr_tv
 ```
 
 The AVD defaults to `PDFR_AVD` (`pdfr_full`). A missing AVD produces the list of
-installed AVDs instead of a boot loop.
+installed AVDs instead of a boot loop. The script refuses to start when adb
+already reports a connected device, so a phone and a TV AVD cannot end up
+running together: stop the current one first with `tools\stop-emulator.bat`.
 
 Result: an emulator window in the background, and a command prompt that only
 returns once `sys.boot_completed` is `1`. The first boot after
@@ -143,10 +156,12 @@ returns once `sys.boot_completed` is `1`. The first boot after
 tools\stop-emulator.bat
 ```
 
-Sends `adb emu kill` to the running emulator.
+Sends `adb emu kill` to every connected emulator serial, so a stray second AVD
+cannot keep holding RAM. Physical devices are left alone.
 
 Result: the emulator window closes and adb reports no device. Use it after the
-instrumented tests or a capture run to release the RAM.
+instrumented tests or a capture run to release the RAM, and before switching
+between the phone and TV AVDs.
 
 ## Build and install
 
@@ -283,12 +298,16 @@ the device.
 ```bat
 tools\run-instrumented-tests.bat
 tools\run-instrumented-tests.bat com.karako.pdfr.AccessibilityInstrumentedTest
-tools\run-instrumented-tests.bat com.karako.pdfr.TvSupportInstrumentedTest --start-emulator
+tools\run-instrumented-tests.bat com.karako.pdfr.TvSupportInstrumentedTest
+tools\run-instrumented-tests.bat com.karako.pdfr.TvInputInstrumentedTest
 ```
 
-The class filter maps to `am instrument -e class`. `--start-emulator` starts
-the AVD only after the build, so Gradle and the emulator do not compete for
-RAM; without it, the script fails early with a hint when no device is attached.
+The class filter maps to `am instrument -e class`. The script uses the first
+connected device, so it refuses to run when more than one is attached: keep one
+phone or TV AVD running and stop it before starting the other. `--start-emulator`
+starts the AVD only after the build, so Gradle and the emulator do not compete
+for RAM; without it, the script fails early with a hint when no device is
+attached.
 
 The build runs from the repository root, so the script also works when started
 in `tools\`. It inspects the runner's own report (`FAILURES!!!`,
@@ -514,6 +533,71 @@ Use the event device whose name contains `multi_touch`.
 Result: the gesture plays on the device. Nothing is written to disk; use
 `zoom-probe.js` when you want screenshots and a stability score, or
 `reader-actions.js` for the single-finger menu actions.
+
+## Device probes
+
+### `tv-remote.bat` / `tv-remote.js`
+
+Drives a television remote and reads the focus back. It is the fastest way to
+answer "what does the remote think is focused right now" without running a test.
+
+```bat
+tools\tv-remote.bat -Action info
+tools\tv-remote.bat -Action open -Fixture sample.pdf
+tools\tv-remote.bat -Action dump
+tools\tv-remote.bat -Action dump -All
+tools\tv-remote.bat -Action walk -Steps 12
+tools\tv-remote.bat -Action key -Keys RIGHT,DOWN,CENTER
+tools\tv-remote.bat -Action stop
+```
+
+| Action | What it does |
+| --- | --- |
+| `dump` | prints the focused control; `-All` also lists every labelled node |
+| `walk` | presses Down `-Steps` times, prints the focused caption after each |
+| `key` | presses `-Keys` in order, prints the caption after each |
+| `open` | pushes `-Fixture` into the app cache and sends `ACTION_VIEW` |
+| `stop` | force-stops `com.karako.pdfr` |
+| `info` | serial, SDK, `ro.build.characteristics`, TV/non-TV, focused caption |
+
+Keys: `UP`, `DOWN`, `LEFT`, `RIGHT`, `CENTER`/`OK`/`SELECT`, `ENTER`, `BACK`,
+`TAB`, `MENU`, `HOME`, `PLAYPAUSE`, `INFO`, or any `KEYCODE_*` name. Defaults:
+`-Fixture sample.pdf`, `-Steps 10`, `-DelayMs 400`, `-WaitMs 2500`. It uses the
+single connected device and refuses to guess when more than one is attached.
+
+`open` copies the fixture into the app's cache with `run-as`, so it needs a
+debuggable build (the debug APK is). The `file://` URI and `ACTION_VIEW` are the
+same path the "Open with" menu uses.
+
+The same actions are available from `manual-testing.bat` as option 20.
+
+### `device-probe.bat` / `device-probe.js`
+
+Wraps the one-line adb checks a focus or D-pad investigation needs, so the
+answer is repeatable and the parsing is tested.
+
+```bat
+tools\device-probe.bat -Action info
+tools\device-probe.bat -Action ime
+tools\device-probe.bat -Action pid -Package com.karako.pdfr
+tools\device-probe.bat -Action log -Tag PDFrDpad -Lines 40 -Clear
+tools\device-probe.bat -Action focus
+tools\device-probe.bat -Action selftest
+```
+
+| Action | What it does |
+| --- | --- |
+| `info` | serial, model, SDK, ABI, `ro.build.characteristics`, TV/non-TV |
+| `ime` | `mInputShown`, `mShowRequested`, `mCurMethodId`, `mServedView`, plus a warning when the IME is up |
+| `pid` | `pidof` for `-Package`, or "not running" |
+| `log` | last `-Lines` of `logcat -d`; `-Tag` filters, `-Clear` clears first |
+| `focus` | focused caption through `uiautomator` |
+| `selftest` | checks `lib\diagnostics.js` parsers without a device |
+
+`-Action ime` is the one to run first when a remote cannot leave a text field:
+an IME that is up consumes `DPAD_UP`/`DPAD_DOWN` before Compose sees them.
+
+The same probes are available from `manual-testing.bat` as option 21.
 
 ## Fixtures and device files
 

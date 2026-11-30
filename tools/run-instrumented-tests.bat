@@ -47,8 +47,26 @@ if not "%RC%"=="0" (
 "%ADB%" start-server >nul 2>&1
 
 set "DEVICE="
+set "DEVICE_COUNT=0"
 for /f "skip=1 tokens=1,2" %%A in ('"%ADB%" devices') do (
-  if "%%B"=="device" if not defined DEVICE set "DEVICE=%%A"
+  if not "%%B"=="" (
+    set /a DEVICE_COUNT+=1
+    if "%%B"=="device" if not defined DEVICE set "DEVICE=%%A"
+  )
+)
+
+rem Two running AVDs waste RAM and make "the first device" ambiguous, so the
+rem suite refuses to guess. Keep exactly one phone or TV AVD connected.
+if %DEVICE_COUNT% GTR 1 (
+  echo [ERROR] %DEVICE_COUNT% devices are connected.
+  echo         Keep only one AVD running so the tests target the right screen.
+  echo         Stop the emulator first with: tools\stop-emulator.bat
+  exit /b 1
+)
+if %DEVICE_COUNT%==1 if not defined DEVICE (
+  echo [ERROR] The connected device is offline or unauthorized.
+  echo         Reconnect it, or stop it and start a fresh AVD.
+  exit /b 1
 )
 
 if not defined DEVICE (

@@ -24,16 +24,31 @@ if errorlevel 1 (
 )
 del "%AVD_LIST%" >nul 2>&1
 
-echo [PDFr] Starting AVD "%PDFR_AVD%"...
-start "PDFr emulator - %PDFR_AVD%" "%EMULATOR%" -avd "%PDFR_AVD%" -no-snapshot-load -no-boot-anim
-
 if not exist "%ADB%" (
   echo [ERROR] adb not found at "%ADB%".
   exit /b 1
 )
+"%ADB%" start-server >nul 2>&1
+
+rem Each AVD takes several gigabytes of RAM, and the instrumented tests use the
+rem first device adb lists. Refuse to add a second one: stop the current device
+rem first, then start the phone or TV AVD you need.
+set "CONNECTED="
+for /f "skip=1 tokens=1,2" %%A in ('"%ADB%" devices') do (
+  if not "%%B"=="" if not defined CONNECTED set "CONNECTED=%%A [%%B]"
+)
+if defined CONNECTED (
+  echo [ERROR] A device is already connected: %CONNECTED%
+  echo         Only one AVD runs at a time because each one is a large RAM consumer.
+  echo         Stop it first with: tools\stop-emulator.bat
+  echo         Then start %PDFR_AVD%.
+  exit /b 1
+)
+
+echo [PDFr] Starting AVD "%PDFR_AVD%"...
+start "PDFr emulator - %PDFR_AVD%" "%EMULATOR%" -avd "%PDFR_AVD%" -no-snapshot-load -no-boot-anim
 
 echo [PDFr] Waiting for adb...
-"%ADB%" start-server >nul 2>&1
 "%ADB%" wait-for-device
 
 set "BOOT_FILE=%TEMP%\pdfr-boot-%RANDOM%.txt"

@@ -48,6 +48,7 @@ const {
     waitFor,
     warn,
 } = require('./lib/common');
+const { connectedDevices } = require('./lib/adb');
 
 const TOOLS_DIR = __dirname;
 const ROOT = REPO_ROOT;
@@ -73,12 +74,8 @@ function invokeAdb(args) {
 }
 
 function getConnectedDevice() {
-    const lines = invokeAdb(['devices']).split(/\r?\n/);
-    for (const line of lines) {
-        const match = line.match(/^(\S+)\s+device$/);
-        if (match) return match[1];
-    }
-    return null;
+    const devices = connectedDevices(adb);
+    return devices.length > 0 ? devices[0] : null;
 }
 
 async function startEmulatorIfNeeded() {

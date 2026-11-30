@@ -34,11 +34,15 @@ echo  16. Switch the UI to Hebrew (RTL)
 echo  17. Return the UI to the system language
 echo  18. Regenerate the Android TV banner
 echo  19. Switch the UI to another language (enter a tag)
+echo  20. TV remote: focus dump / D-pad walk / open a fixture
+echo  21. Device probe: IME state / app pid / tagged log
 echo   0. Exit
 echo.
 set "ACTION="
 set /p "ACTION=Choose an action: "
 
+if "%ACTION%"=="21" goto deviceprobe
+if "%ACTION%"=="20" goto tvremote
 if "%ACTION%"=="19" goto language-other
 if "%ACTION%"=="18" goto banner
 if "%ACTION%"=="17" goto language-system
@@ -173,6 +177,38 @@ goto pause
 
 :banner
 node "%~dp0make-tv-banner.js"
+goto pause
+
+:tvremote
+choice /c 1234 /n /m "1 = focus dump, 2 = D-pad walk, 3 = open sample.pdf, 4 = device info: "
+if errorlevel 4 (
+  call "%~dp0tv-remote.bat" -Action info
+) else if errorlevel 3 (
+  call "%~dp0tv-remote.bat" -Action open -Fixture sample.pdf
+) else if errorlevel 2 (
+  call "%~dp0tv-remote.bat" -Action walk -Steps 12
+) else (
+  call "%~dp0tv-remote.bat" -Action dump
+)
+goto pause
+
+:deviceprobe
+choice /c 1234 /n /m "1 = device info, 2 = IME state, 3 = app pid, 4 = tagged log: "
+if errorlevel 4 goto probe-log
+if errorlevel 3 goto probe-pid
+if errorlevel 2 goto probe-ime
+call "%~dp0device-probe.bat" -Action info
+goto pause
+:probe-ime
+call "%~dp0device-probe.bat" -Action ime
+goto pause
+:probe-pid
+call "%~dp0device-probe.bat" -Action pid
+goto pause
+:probe-log
+set "TAG="
+set /p "TAG=Log tag (blank = all): "
+call "%~dp0device-probe.bat" -Action log -Tag "%TAG%" -Lines 60
 goto pause
 
 :pause

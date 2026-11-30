@@ -42,6 +42,13 @@ const {
     step,
     warn,
 } = require('./lib/common');
+const {
+    centerOf,
+    dumpUi: dumpUiShared,
+    labelOf,
+    parseNodes,
+    visible,
+} = require('./lib/ui');
 
 const APP_ID = 'com.karako.pdfr';
 const ACTIVITY = `${APP_ID}/.MainActivity`;
@@ -217,63 +224,15 @@ function resolveLocal(name) {
 // uiautomator
 // ---------------------------------------------------------------------------
 
-function decodeEntities(value) {
-    return value.replace(/&(#x?[0-9a-fA-F]+|[a-zA-Z]+);/g, (all, body) => {
-        if (body.startsWith('#')) {
-            const code = body[1] === 'x' || body[1] === 'X'
-                ? Number.parseInt(body.slice(2), 16)
-                : Number.parseInt(body.slice(1), 10);
-            return Number.isFinite(code) ? String.fromCodePoint(code) : all;
-        }
-        const named = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" }[body];
-        return named === undefined ? all : named;
-    });
-}
-
-function parseNodes(xml) {
-    const nodes = [];
-    for (const match of String(xml).matchAll(/<node\b[^>]*>/g)) {
-        const attributes = {};
-        for (const pair of match[0].matchAll(/([\w:-]+)="([^"]*)"/g)) {
-            attributes[pair[1]] = decodeEntities(pair[2]);
-        }
-        if (attributes.bounds) nodes.push(attributes);
-    }
-    return nodes;
-}
-
-/** Dumps the current window and returns its nodes, retrying while it animates. */
+// The shared helper dumps through the one-device adb path; this wrapper keeps
+// the picker's own dump file so it never races another tool's window.xml.
 function dumpUi(adb) {
-    for (let attempt = 0; attempt < 3; attempt += 1) {
-        adbShell(adb, `uiautomator dump ${UI_DUMP}`, { allowFailure: true });
-        const result = run(adb, ['exec-out', 'cat', UI_DUMP], { allowFailure: true });
-        const nodes = parseNodes(result.stdout || '');
-        if (nodes.length > 0) return nodes;
-        sleep(400);
-    }
-    return [];
-}
-
-function visible(node) {
-    return node['visible-to-user'] !== 'false';
-}
-
-function label(node) {
-    return `${node.text || ''} ${node['content-desc'] || ''}`.trim();
-}
-
-function centerOf(node) {
-    const match = String(node.bounds || '').match(/\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]/);
-    if (!match) return null;
-    return {
-        x: Math.round((Number(match[1]) + Number(match[3])) / 2),
-        y: Math.round((Number(match[2]) + Number(match[4])) / 2),
-    };
+    return dumpUiShared(adb, null, UI_DUMP);
 }
 
 function tap(adb, node) {
     const point = centerOf(node);
-    if (!point) throw new Error(`The UI node '${label(node)}' has no tappable bounds.`);
+    if (!point) throw new Error(`The UI node '${labelOf(node)}' has no tappable bounds.`);
     adbShell(adb, `input tap ${point.x} ${point.y}`);
 }
 
@@ -441,7 +400,7 @@ const DOCUMENT_ERROR = /couldn'?t open|could not open|can'?t open|cannot open|no
 function documentState(nodes) {
     const appNodes = nodes.filter((node) => node.package === APP_ID && visible(node));
     return {
-        error: appNodes.find((node) => DOCUMENT_ERROR.test(label(node))) || null,
+        error: appNodes.find((node) => DOCUMENT_ERROR.test(labelOf(node))) || null,
         // The page-number field only exists once a document is laid out. A
         // password prompt also has an EditText, which still means the document
         // itself opened.
