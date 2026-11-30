@@ -238,7 +238,9 @@ IME makes the D-pad unusable for focus traversal. A workable interaction is:
 5. Back hides the keyboard without leaving the field.
 
 On a phone, keep the normal behaviour: the keyboard appears as soon as the field
-is focused, and the on-screen keyboard has its own arrow handling.
+is focused, and the on-screen keyboard has its own arrow handling. Do not
+consume Enter on a phone either; Enter must keep the field's `ImeAction`
+(Next/Done). Only the TV branch turns Centre/Enter into "show the keyboard".
 
 This is a **device-dependent policy**, so read the UI mode:
 

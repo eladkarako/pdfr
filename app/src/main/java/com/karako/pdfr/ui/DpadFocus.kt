@@ -65,6 +65,10 @@ internal fun Modifier.dpadFocusTraversal(): Modifier {
             Key.DirectionUp -> focusManager.moveFocus(FocusDirection.Up)
             Key.DirectionDown -> focusManager.moveFocus(FocusDirection.Down)
             Key.DirectionCenter, Key.Enter -> {
+                // A phone's Enter belongs to the field (Next/Done). On a TV the
+                // keyboard is hidden until it is asked for, so Centre/Enter is
+                // the request.
+                if (!television) return@onPreviewKeyEvent false
                 keyboard?.show()
                 true
             }
