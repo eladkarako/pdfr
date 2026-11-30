@@ -17,7 +17,10 @@ import org.junit.runner.RunWith
  *
  * These run on a phone as well as on a TV: they only read what the package
  * manager publishes, so the TV AVD created by `tools\create-tv-avd.bat` can
- * run the same suite without a special build variant.
+ * run the same suite without a special build variant. The behaviour that needs
+ * a real television configuration - starting from the leanback launcher and
+ * moving the D-pad through menus and dialogs - lives in
+ * [TvInputInstrumentedTest] and skips on a phone.
  */
 @RunWith(AndroidJUnit4::class)
 class TvSupportInstrumentedTest {
