@@ -1,8 +1,10 @@
 package com.karako.pdfr.data
 
-import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.DelicateCoroutinesApi
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.newSingleThreadContext
 import java.io.File
-import java.util.concurrent.Executors
 
 /**
  * qpdf-based PDF operations, kept on their own single background thread.
@@ -13,14 +15,13 @@ import java.util.concurrent.Executors
  */
 object Qpdf {
 
-    private val executor = Executors.newSingleThreadExecutor { runnable ->
-        Thread(runnable, QpdfConfig.THREAD_NAME).apply {
-            isDaemon = true
-            priority = Thread.NORM_PRIORITY
-        }
-    }
-
-    val dispatcher = executor.asCoroutineDispatcher()
+    /**
+     * Kept to one thread for symmetry with MuPDF and so a long conversion never
+     * competes with rendering. The process owns it for its whole life, so it is
+     * never closed.
+     */
+    @OptIn(DelicateCoroutinesApi::class, ExperimentalCoroutinesApi::class)
+    val dispatcher: CoroutineDispatcher = newSingleThreadContext(QpdfConfig.THREAD_NAME)
 
     /** Loaded lazily so a missing native library never blocks the reader. */
     private val loaded: Boolean by lazy {

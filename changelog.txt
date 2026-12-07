@@ -8,6 +8,7 @@
 + `tools/skills` holds seven notes with a README index: TV/leanback testing, Compose D-pad focus and the IME, instrumented test authoring, AVD lifecycle, Node tooling and adb, main-thread work and lifecycle, and accessibility-tree probing. (0d3ef5e)
 * the checks wait for a popup or dialog window to own the focus before sending Back or Centre, so a key sent while the window composes no longer lands on the reader behind it; the dialog and menu order checks were updated to match.
 * opening a document no longer races the cache cleanup: the cleanup left by the previous launch finishes before the new copy is imported, and an import only removes documents that existed when it started, so a second import cannot delete a file that is still waiting to be opened.
+* the reader's background work now uses coroutines throughout: MuPDF and qpdf each keep one dedicated `newSingleThreadContext` dispatcher instead of a single-thread executor, and fire-and-forget cleanup runs from a `CoroutineScope` instead of `Executor.execute`.
 * dropped the last **Normalize** names and its dead option factory, moved the classic bevel greys into `colors.xml`, and removed four unused strings. (59728af, ec7dd71, 6150cac, 2cf0fd7)
 * added checks for the Convert menu entry's accessibility name, release activation, the focus ring and focus dismissal, and an overlong PDF label that must stay in its band. (c982a1a, fc98f30, 720e926)
 
