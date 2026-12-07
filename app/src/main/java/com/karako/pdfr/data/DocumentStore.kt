@@ -149,6 +149,13 @@ object DocumentStore {
         withContext(Dispatchers.IO) {
             val root = File(context.cacheDir, StorageConfig.CACHE_DIR).apply { mkdirs() }
 
+            // Remember what was there before this import. Only those entries may
+            // be removed at the end. Each import keeps its own target and drops
+            // every other document, so a second import that is still running
+            // would otherwise be able to delete the newer copy (and the reader
+            // would then open a file that no longer exists).
+            val stale = root.listFiles()?.toList().orEmpty()
+
             // Every import gets its own directory. Re-importing a document with
             // the same display name therefore cannot overwrite - or truncate -
             // the file that is currently on screen.
@@ -183,8 +190,10 @@ object DocumentStore {
             // reader's own rewrites can then carry it through unchanged.
             lastModified?.takeIf { it > 0L }?.let { target.setLastModified(it) }
 
-            // The new document is now the only one worth keeping.
-            removeStaleFiles(root, keep = target)
+            // The new document is now the only one worth keeping. Skip anything
+            // that appeared after this import started: that is another import's
+            // document, not a leftover.
+            stale.forEach { child -> runCatching { child.deleteRecursively() } }
             target
         }
 

@@ -229,11 +229,17 @@ class ReaderViewModel(
         val layout: LayoutSpec?,
     )
 
+    /**
+     * Deletes documents left by earlier launches. [open] waits for it so the
+     * delete cannot race the import that is about to create the next document.
+     */
+    private val startupCleanup: Job
+
     init {
         val savedPath = savedState.get<String>(ReaderConfig.KEY_PATH)
         val savedFile = savedPath?.let(::File)?.takeIf { it.isFile }
 
-        viewModelScope.launch {
+        startupCleanup = viewModelScope.launch {
             DocumentStore.cleanup(getApplication(), keep = savedFile)
         }
 
@@ -274,6 +280,9 @@ class ReaderViewModel(
 
         openJob?.cancel()
         openJob = viewModelScope.launch {
+            // The startup cleanup removes every stale document. Let it finish
+            // first, or it can delete the copy this import is about to open.
+            startupCleanup.join()
             try {
                 val (file, lastModified) = withContext(Dispatchers.IO) {
                     val modified = DocumentStore.sourceLastModified(app, uri)
