@@ -80,7 +80,7 @@ into the general part; that is what keeps the top half portable.
 | 03 | [Instrumented test authoring](03-instrumented-test-authoring.md) | Test skeleton, runtime fixtures, window-focus waits, polling over sleeps, actionable assertions, `Assume`, independence, naming | The 13 new tests, their helper functions, fixture values, exact run commands |
 | 04 | [Emulator and AVD lifecycle](04-emulator-avd-lifecycle.md) | One-AVD-at-a-time rule, build-before-boot, boot polling, stopping every emulator, device selection, ABI split APKs | `_env.bat`, the three `.bat` guards, `build\app\outputs\...`, ABI version-code suffixes |
 | 05 | [Node tooling and adb](05-node-tooling-and-adb.md) | Node-built-ins-only, `.bat` wrappers, `lib/` layout, PowerShell-style CLI parsing, adb helpers, `uiautomator` dumping, private-cache file opening | `tools/lib/*`, `tv-remote.js`, `device-probe.js`, `capture-promo.js`, `open-fixture.js`, `manual-testing.bat` entries 20/21 |
-| 06 | [Main thread and lifecycle](06-main-thread-and-lifecycle.md) | What blocks the main thread, `Dispatchers.IO`, `NonCancellable` cleanup, nullable capture across `suspend`, share copies, dedicated single-thread dispatchers for native engines, cache-cleanup races, `finishAndRemoveTask` + delayed exit | `ReaderViewModel` IO moves and startup cleanup, `MuPdf`/`Qpdf` dispatchers, `exitTask()`, the D-pad keyboard hide, the Save-as divider, the manual Exit check |
+| 06 | [Main thread and lifecycle](06-main-thread-and-lifecycle.md) | What blocks the main thread, `Dispatchers.IO`, `NonCancellable` cleanup, nullable capture across `suspend`, share copies, dedicated single-thread dispatchers for native engines, cache-cleanup races, logging a swallowed failure, `finishAndRemoveTask` + delayed exit | `ReaderViewModel` IO moves and startup cleanup, `MuPdf`/`Qpdf` dispatchers, `Logs`/`PDFr` tag, `exitTask()`, the D-pad keyboard hide, the Save-as divider, the manual Exit check |
 | 07 | [Accessibility tree probing](07-accessibility-tree-probing.md) | `uiautomator dump` format, node attributes, focused-row caption problem, bounds/ordering, tap and long-press injection, staleness | `tools/lib/ui.js`, `focusedCaption`, `tv-remote.js dump` output, the Kotlin node helpers |
 
 ---
@@ -91,16 +91,20 @@ This is the honest state at the time these notes were written. Keep it current.
 
 | Item | State |
 | --- | --- |
-| Phone AVD tests (`InputInstrumentedTest`, `AccessibilityInstrumentedTest`, `TvSupportInstrumentedTest`) | Green; `TvInputInstrumentedTest` skips on the phone AVD. |
+| Phone AVD tests (`InputInstrumentedTest`, `AccessibilityInstrumentedTest`, `TvSupportInstrumentedTest`) | Green, 109/109; `TvInputInstrumentedTest` skips on the phone AVD. |
 | TV AVD tests (`TvInputInstrumentedTest`) | **Green, 11/11** on `pdfr_tv` after the dialog/popup focus waits and the cache-cleanup fix. |
 | `dpadDownLeavesTheConvertPagesField` | **Green.** Verified on `pdfr_tv`: the IME stays hidden and Down leaves the Pages field. |
 | `showKeyboardOnFocus = false` on TV | **Not sufficient alone.** The IME still appeared when the Convert field took focus, so the field now also hides the IME on focus (immediately and again after 150 ms). |
 | Test-side workaround | `hideSoftKeyboard()` before sending a direction makes the Compose handler fire; the general-input tests still use it where a phone IME may be up. |
 | Product-side D-pad fix | **Done.** TV fields hide the IME on focus and show it on Centre/Enter; Up/Down move the focus on every device. |
-| Cache-cleanup race | **Fixed.** `open()` joins the startup cleanup before importing, and an import only removes entries that existed when it started; this was the intermittent "fixture never opened / No such file" failure. |
+| Cache-cleanup race | **Fixed.** `open()` joins the startup cleanup before importing, an import only removes entries that existed when it started, and `ensureActive()` stops a cancelled import before it deletes. |
+| Threading | **Migrated.** `MuPdf` and `Qpdf` use `newSingleThreadContext` dispatchers; `Exit` and the D-pad keyboard hide use coroutine `delay`; the remaining `Handler`/`Thread`/`Executor` sites are gone. |
+| Main-thread moves | Saved-path `isFile` stat on IO, plain-text line split on the MuPDF dispatcher, display name/MIME/timestamps on IO, `DocumentStore.cleanup` takes a keep-set. |
+| Logging | **Added.** `Logs.kt` writes to logcat under `PDFr`; the previously silent catches (MuPDF cleanup, qpdf rewrite, convert/save/metadata) log before showing the short message. |
+| UI-test waits | **Centralised.** `TestWait.until/value/stable` replaced the hand-rolled deadline loops in the three UI suites. |
 | Node tooling refactor | `tools/lib/adb.js` added; `lib/ui.js`, `tv-remote.js`, `capture-promo.js` and `open-fixture.js` use it. `tools/lib/diagnostics.js` + `device-probe.js` added with a device-free self-test. |
 | `manual-testing.bat` entries 20 and 21 | Wired: 20 = TV remote, 21 = device probe. |
-| Commits | Nothing pushed. `26.11.30` work is committed on top of `a7edf66`; the coroutine migration is the next group. |
+| Commits | Nothing pushed. `26.11.30` work is committed on top of `a7edf66`. Still open: extracting leaf dialogs out of `ReaderApp.kt` and a `DocumentSession` for the `load()` generation counter (deliberately deferred; both are large, low-risk-payoff refactors). |
 
 ---
 
@@ -150,6 +154,8 @@ tools\run-unit-tests.bat
       **05**, and wire a `.bat` wrapper only if a human will run it directly.
 - [ ] An AVD guard changed → update **04**.
 - [ ] A main-thread fix landed → update **06**.
+- [ ] A catch was added that hides an exception → send it through `Logs`,
+      then update **06**.
 - [ ] The IME/D-pad issue is solved → flip the status rows in this README and in
       **02**, and remove the test-side workaround only if the product fix makes
       it unnecessary.

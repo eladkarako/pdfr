@@ -306,6 +306,8 @@ val shareDocument = {
 | open | the startup cleanup is joined before the import; `DocumentStore.import` only deletes entries it saw before it started |
 | unlock | `file.lastModified()` fallback on IO |
 | saveAs | the target's `DISPLAY_NAME` is read back on IO with the copy |
+| init | the saved path's `isFile` stat runs on IO; the restore waits for it, and a share intent that arrives first wins |
+| open | plain text is split into lines on the MuPDF dispatcher and travels in `ReaderState.Ready.plainTextLines` |
 | restore | `file.setLastModified(...)` moved to IO |
 | encrypted-copy fallback | `copy.delete()` on IO |
 | encrypted-copy cleanup | `Dispatchers.IO + NonCancellable` |
@@ -329,7 +331,7 @@ The startup cleanup is a stored job so `open()` can wait for it:
 
 ```kotlin
 private val startupCleanup: Job = viewModelScope.launch {
-    DocumentStore.cleanup(getApplication(), keep = savedFile)
+    DocumentStore.cleanup(getApplication(), keep = listOfNotNull(savedFile))
 }
 
 // in open():
@@ -338,6 +340,35 @@ openJob = viewModelScope.launch {
     ...
 }
 ```
+
+`cleanup`/`removeStaleFiles` take a `Collection<File>` even though the reader
+shows one document: the sweep deletes every cache entry it is not told to keep,
+so it is the one place that would silently break a split view or tabs. A
+`File.exists()` check is a disk stat too — `init` runs it in its own coroutine on
+IO rather than on the thread that creates the ViewModel.
+
+Interrupted imports matter as much as slow ones: `DocumentStore.import` calls
+`ensureActive()` before deleting the old entries, so a cancelled import cannot
+remove the file a newer open is about to show.
+
+### Failures are logged, not just shown
+
+The app has no analytics and no crash reporter. Every catch that turns an
+exception into "Save failed" or "Convert failed" used to be the only witness,
+and `MuPdf.execute`/`Qpdf.rewrite` swallowed cleanup errors entirely. `Logs.kt`
+is the single entry point:
+
+```kotlin
+object Logs {
+    const val TAG = "PDFr"
+    fun warn(message: String, error: Throwable? = null) { ... }
+}
+```
+
+`adb logcat -s PDFr` shows the native reason behind a user-visible failure while
+the UI still shows the localized message. The toast flow is a
+`MutableSharedFlow(extraBufferCapacity = 16, onBufferOverflow = DROP_OLDEST)`, so
+a burst keeps the newest notice instead of dropping later `tryEmit` calls.
 
 ### `MuPdf` and `Qpdf` dispatchers
 

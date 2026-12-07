@@ -199,25 +199,44 @@ test is about.
 
 ### 3. Disappearance
 
-Poll until the old node is gone (menu closed, dialog dismissed):
+Poll until the old node is gone (menu closed, dialog dismissed). In PDFr the
+suites use the shared `TestWait` helper rather than hand-rolled loops:
 
 ```kotlin
 private fun waitForNodeGone(
-    attempts: Int = 50,
+    attempts: Int = 40,
     predicate: (AccessibilityNodeInfo) -> Boolean,
-): Boolean {
-    repeat(attempts) {
-        val root = waitForAppWindow()
-        if (findNode(root) { predicate(it) } == null) return true
-        Thread.sleep(100)
-    }
-    return false
+): Boolean = TestWait.until(timeoutMs = attempts * TestWait.INTERVAL_MS) {
+    findNodeNow(predicate) == null
 }
 ```
 
+A generic version for a new project is the same shape:
+
+```kotlin
+fun until(timeoutMs: Long, intervalMs: Long = 100, condition: () -> Boolean): Boolean {
+    val deadline = System.currentTimeMillis() + timeoutMs
+    while (System.currentTimeMillis() < deadline) {
+        if (condition()) return true
+        Thread.sleep(intervalMs)
+    }
+    return condition()          // do not lose a flip at the deadline
+}
+```
+
+`TestWait` in this repo offers three forms:
+
+| Function | Use for |
+| --- | --- |
+| `until(timeoutMs) { condition }` | a boolean becomes true (IME gone, focus arrived) |
+| `value(timeoutMs) { supplier() }` | a non-null read (window root, node, caption) |
+| `stable(stableForMs = 250) { supplier() }` | a value that must hold still (focus that flickers on the way in) |
+
 `Thread.sleep` is acceptable **inside** a polling helper. A bare
 `Thread.sleep(1000)` in a test is a smell: it is either too short (flake) or too
-long (slow), and it hides the condition you actually care about.
+long (slow), and it hides the condition you actually care about. It remains the
+right tool between an input event and the frame it causes, where there is no
+state to read yet.
 
 ---
 
@@ -378,7 +397,8 @@ dpadBackDismissesTheConvertDialog
 | `focusAMarginField` | walk Down from Pages until a margin field is focused |
 | `editableSummary` | focused + editable nodes for a failure message |
 | `sendKeyPair` | separate down/up for focus-ring tests |
-| `waitForNode` / `waitForNodeGone` | bounded polling |
+| `waitForNode` / `waitForNodeGone` | bounded polling through `TestWait` |
+| `findNodeNow` | one scan of every live window, without polling |
 | `clickableAncestor` | find the clickable row around a text node |
 | `boundsOf` | `Rect` of a node |
 | `tapNode` | inject a touch tap at the node centre |
