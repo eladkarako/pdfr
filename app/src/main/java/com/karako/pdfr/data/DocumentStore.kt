@@ -205,9 +205,17 @@ object DocumentStore {
             target
         }
 
-    suspend fun cleanup(context: Context, keep: File?) = withContext(Dispatchers.IO) {
-        removeStaleFiles(File(context.cacheDir, StorageConfig.CACHE_DIR), keep = keep)
-    }
+    /**
+     * Deletes every cached document except [keep].
+     *
+     * A collection rather than a single file on purpose: the reader currently
+     * shows one document at a time, but a split view or tabs would need every
+     * open copy to survive the same sweep.
+     */
+    suspend fun cleanup(context: Context, keep: Collection<File> = emptyList()) =
+        withContext(Dispatchers.IO) {
+            removeStaleFiles(File(context.cacheDir, StorageConfig.CACHE_DIR), keep)
+        }
 
     /**
      * Allocates a cache file for a reordered, rotated, converted or fixed
@@ -261,12 +269,14 @@ object DocumentStore {
         return target
     }
 
-    private fun removeStaleFiles(root: File, keep: File?) {
+    private fun removeStaleFiles(root: File, keep: Collection<File>) {
         // Older builds stored the document directly in root; newer ones keep it
-        // in a per-import directory. Keep whichever entry owns the open file.
-        val keepEntry = keep?.let { if (it.parentFile == root) it else it.parentFile }
+        // in a per-import directory. Keep whichever entry owns each open file.
+        val keepEntries = keep.mapNotNullTo(HashSet()) { file ->
+            file.parentFile ?: file
+        }
         root.listFiles()?.forEach { child ->
-            if (child != keepEntry) {
+            if (child !in keepEntries) {
                 // Cleanup races with other imports and with Android deleting the
                 // cache itself. A directory that disappears mid-walk must not
                 // abort the import that triggered the cleanup, so each entry

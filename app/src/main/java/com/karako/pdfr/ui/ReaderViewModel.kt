@@ -257,17 +257,24 @@ class ReaderViewModel(
     private val startupCleanup: Job
 
     init {
-        val savedPath = savedState.get<String>(ReaderConfig.KEY_PATH)
-        val savedFile = savedPath?.let(::File)?.takeIf { it.isFile }
+        val savedFile = savedState.get<String>(ReaderConfig.KEY_PATH)?.let(::File)
 
         startupCleanup = viewModelScope.launch {
-            DocumentStore.cleanup(getApplication(), keep = savedFile)
+            DocumentStore.cleanup(getApplication(), keep = listOfNotNull(savedFile))
         }
 
         if (savedFile != null) {
-            restore(savedFile)
-        } else {
-            _state.value = ReaderState.Empty
+            // The exists() check is a disk stat, so it runs on IO. It is not
+            // part of startupCleanup: that job is joined by open(), and a slow
+            // restore must not delay a document the viewer just shared in.
+            viewModelScope.launch {
+                val exists = withContext(Dispatchers.IO) { savedFile.isFile }
+                // A share or Open-with intent can arrive before the stat
+                // returns. Its Loading state (and openJob) must win.
+                if (exists && openJob == null && _state.value is ReaderState.Empty) {
+                    restore(savedFile)
+                }
+            }
         }
     }
 
