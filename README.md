@@ -40,118 +40,78 @@
 <br/>
 <hr/>
 
-<details><summary><h2>📱 screenshots (click to see larger screenshot)</h2></summary>
+<details><summary><h2>📱 screenshots</h2></summary>
+
+> The screenshots are being refreshed. The old captures were removed from this
+> page on purpose; fresh ones will be added under `resources/` and linked here.
 
 ### classic buttons (like in Windows 98)
 
 clear and accessible, you won't wonder if a word is clickable with those buttons, and they are everywhere across the app (including dialogs).
 
-<img width="300" src="resources/classic_buttons.png" />
-
-<hr/>
-
 ### main
 
-simple, clean, straight-forward, accessible interface.
-
-<img width="300" src="resources/main.png" />
-
-<img width="300" src="resources/main_hebrew.png" />
+simple, clean, straight-forward, accessible interface, in every supported language.
 
 ### menu
 
-some are available only for PDF, and TIFF (formats with pages).
-
-<img width="300" src="resources/menu.png" />
+some entries are available only for PDF and TIFF (formats with pages).
 
 ### fixing PDF
 
-this is a feature that is available even before reading a file,  
-since sometime you won't be able to open a corrupted PDF file,  
-if you haven't opened an actual file, you'll be asked to choose from the storage the file to fix,  
+this is a feature that is available even before reading a file,
+since sometimes you won't be able to open a corrupted PDF file;
+if you haven't opened an actual file, you'll be asked to choose the file to fix from storage,
 
-other entries will be grayed-out/disabled until you'll open a file.  
-
-<img width="300" src="resources/menu_empty.png" />
-
-<img width="300" src="resources/menu_empty_hebrew.png" />
-
-<hr/>
+other entries will be grayed-out/disabled until you open a file.
 
 ### "i" - view and modify meta-data
 
-file, as well as document properties when available.
-few common ones are shown (even if empty) so you'll be able to easily add them.
+the file, as well as the document properties, when available.
+a few common ones are shown (even if empty) so you'll be able to add them easily.
 
-<img width="300" src="resources/main_info.png" />
-
-you can enter the date-time signature manually or use the button below (every date-time related meta-data)  
+you can enter the date-time signature manually, or use the button below (for every date-time related meta-data)
 to set it with ease.
 
-<img width="200" src="resources/main_info_date.png" />
+for file properties and meta-data that are date-related,
+the timezone is pre-calculated from the file, stripped, and shown as your device's timezone;
+when you edit any of the date-time related properties or meta-data,
+the values are converted to UTC and stored that way.
 
-<img width="200" src="resources/main_info_time.png" />
-
-for file properties and meta-data that are date-related,  
-the timezone is pre-calculated from the file, stripped and shown as your device's timezone,  
-when you edit any of the date-time related properties or meta-data,  
-the values are converted to UTC, and stored like this.
-
-you can easily remove private information from pictures, and pdf with this feature, as well as fix missing values.
-
-<hr/>
+you can easily remove private information from pictures and PDFs with this feature, as well as fix missing values.
 
 ### settings
 
-you can override the language and the toolbar directions through here
-
-<img width="300" src="resources/menu_settings.png" />
-
-<img width="300" src="resources/menu_settings_hebrew.png" />
-
-<hr/>
+you can override the language, the theme and the toolbar directions here.
 
 ### current page number, total page number is a static toolbar
 
-- the order `current page`/`total` can be switched through settings,  
-by default it will match the language, if your language is left to right, by default is on the left.
-- the current page input gets updated as you scroll, and you can manually edit the number and click the "ENTER" on your device's keyboard, or click the little button next to it to jump to that page ("goto").
-
-<img width="300" src="resources/input-total-total-input-settings.png" />
-
-<hr/>
+- the order `current page` / `total` can be switched through settings;
+by default it matches the language: for a left-to-right language the current page is on the left.
+- the current page input is updated as you scroll; you can also edit the number and press "ENTER" on your device's keyboard, or click the little button next to it to jump to that page ("goto").
 
 ## modifying the PDF (!)
 
-`PDFr` (with `MuPDF` and `qPDF`) allows you some very useful PDF modifications,  
-those are not "presentation-only" it creates a new PDF with your modifications, which you can share, email, print,...
+`PDFr` (with `MuPDF` and `qPDF`) allows you some very useful PDF modifications.
+Those are not "presentation-only": each one creates a new PDF with your modifications, which you can share, email, print, and so on.
 
-### 180° page rotation, with range. 
-this is very useful if you've scanned or received a PDF that is upside-down. you can specify the exact range to rotate, leaving other pages unchanged. this only shows in file format that have pages such as PDF (and sometimes TIFF).
+### 180° page rotation, with range
 
-<img width="300" src="resources/menu_rotate_180deg.png" />
+this is very useful if you've scanned or received a PDF that is upside-down. you can specify the exact range to rotate, leaving other pages unchanged. this only shows in file formats that have pages, such as PDF (and sometimes TIFF).
 
-<hr/>
+### page re-order
 
-### page re-order.
-you can delete page, duplicate pages, and change the order. all by specifying the pages ranges.
+you can delete pages, duplicate pages, and change the order, all by specifying the pages and ranges.
 
-<img width="300" src="resources/menu_reorder_pages.png" />
+### set page size
 
-<hr/>
-
-### set page size.
-you can override the page size, to a range of pages,  
-very helpful if you've got a non-standard size and you want to pre-normalize it's size before printing it,  
-at least you'll see how it looks like. there isn't any explicit border or aspect-ratio keeping,  
-so the size you'll enter is the size you'll get,  
-at first it will try to populate the size from the actual page you are in,  
-and you can set, and choose range of any page,  
-you can choose from a standard size (ISO) for example A4, or type the length using a measurement-unit of your choice.
-
-<img width="300" src="resources/menu_page_size.png" />
-
-<hr/>
+you can override the page size for a range of pages.
+very helpful if you've got a non-standard size and you want to normalize it before printing it,
+at least you'll see how it looks. there isn't any explicit border or aspect-ratio keeping,
+so the size you enter is the size you get.
+at first it tries to populate the size from the actual page you are on,
+and you can set and choose a range of any page.
+you can choose a standard size (ISO), for example A4, or type the length using a measurement unit of your choice.
 
 ### convert to PDF
 
@@ -223,9 +183,9 @@ after the copy succeeds. Everything else - the reader, the info dialog and the
 share sheet - uses that cached file. `FileProvider` exposes only the
 `documents/` tree.
 
-🔄 Reordering, rotating, normalizing or fixing writes a new PDF into a
-fresh subdirectory of the same cache, opens it, and then deletes the previous
-copy.
+🔄 Reordering, rotating, converting, resizing pages or fixing writes a new PDF
+into a fresh subdirectory of the same cache, opens it, and then deletes the
+previous copy.
 There is deliberately no undo stack and no original PDF kept around: use the
 **Open** toolbar button (or the system picker) to go back to the source file.
 ⚠️ Opening an encrypted PDF writes a decrypted cache copy (the source file is
@@ -417,33 +377,54 @@ by default the value `system` would match your device's language (or fallback to
 app/src/main/java/com/karako/pdfr/
 ├── MainActivity.kt          # 🚪 intent intake (VIEW / SEND / picker)
 ├── data/
+│   ├── AppSettings.kt       # ⚙️ stored theme/language/page direction + locale wrapping
+│   ├── DocumentDates.kt     # 🕒 ISO/PDF date parsing and formatting
 │   ├── DocumentFormats.kt   # 🏷️ MIME types, extensions and plain-text names
 │   ├── DocumentInfo.kt      # 🧾 generic metadata model
 │   ├── DocumentMetadata.kt  # ✏️ editable draft, PDF keys and sidecar overlay
-│   ├── DocumentDates.kt     # 🕒 ISO/PDF date parsing and formatting
+│   ├── DocumentStore.kt     # 💾 copies an incoming URI into the cache
+│   ├── FileTimes.kt         # 🕒 provider and file timestamps
+│   ├── IccProfile.kt        # 🎨 ICC profile naming for image metadata
+│   ├── ImageMetadata.kt     # 🖼️ EXIF/XMP read and write
+│   ├── IptcMetadata.kt      # 🏷️ IPTC read
+│   ├── Logs.kt              # 🪵 the one logcat tag (PDFr)
+│   ├── MetadataFields.kt    # 🧾 dialog schema and stable metadata keys
 │   ├── MetadataSidecar.kt   # 🗂️ metadata for EPUB/image/text cache files
 │   ├── MetadataTags.kt      # 🏷️ PDF Info, dictionary and XMP property names
+│   ├── MuPdf.kt             # 🧵 one dedicated MuPDF dispatcher
 │   ├── MuPdfConfig.kt       # ⚙️ layout/render limits, CSS and rewrite options
-│   ├── PlainText.kt         # 📃 BOM-aware text decoding and line splitting
-│   ├── DocumentStore.kt     # 💾 copies an incoming URI into cache
-│   ├── StorageConfig.kt     # ⚙️ cache directory, name limits and sidecar names
-│   ├── PageRanges.kt        # 🔢 parses "1-3,7,9-14" page selections
-│   ├── AppSettings.kt       # ⚙️ stored theme/language/page direction + locale wrapping
-│   ├── MuPdf.kt             # 🧵 one dedicated MuPDF thread
 │   ├── MuPdfDocument.kt     # 📂 open/auth/layout/render/select/rewrite
-│   ├── Qpdf.kt              # 🧵 one dedicated qpdf thread + JNI bridge
+│   ├── NormalizeOptions.kt  # ⚙️ qpdf switch defaults and JPEG-quality bounds
+│   ├── PageRanges.kt        # 🔢 parses "1-3,7,9-14" page selections
+│   ├── PageSize.kt          # 📐 paper presets, units and page boxes
+│   ├── PdfMetadata.kt       # 🧾 PDF Info/XMP slot mapping
+│   ├── PdfWriteOptions.kt   # ⚙️ MuPDF write options
+│   ├── PlainText.kt         # 📃 BOM-aware text decoding and line splitting
+│   ├── PngMetadata.kt       # 🖼️ PNG text chunks
+│   ├── Qpdf.kt              # 🧵 one dedicated qpdf dispatcher + JNI bridge
 │   ├── QpdfConfig.kt        # ⚙️ qpdf library/thread/temp values + diagnostics
-│   └── ShareSheet.kt        # 📤 ACTION_SEND via FileProvider
+│   ├── ReaderDefaults.kt    # ⚙️ text defaults read from resources
+│   ├── ShareSheet.kt        # 📤 ACTION_SEND via FileProvider
+│   ├── StorageConfig.kt     # ⚙️ cache directory, name limits and sidecar names
+│   ├── TextPagination.kt    # 📄 turns line heights into page boundaries
+│   ├── TextSettings.kt      # 🔠 text-size range and default
+│   └── Xmp.kt               # 🏷️ XMP packet parsing and writing
 ├── ui/
-│   ├── ReaderApp.kt         # 🖥️ Compose continuous-scroll reader + dialogs
-│   ├── ReaderViewModel.kt   # 🧠 reader state, viewport, selection, reflow
-│   ├── ReaderConfig.kt      # ⚙️ reader timings, saved-state keys and colours
-│   ├── PlainTextReader.kt   # 📃 continuous/paged text view with selection
-│   ├── DocumentInfoDialog.kt# ✏️ editable metadata dialog
-│   ├── TextSizeDialog.kt    # 🔠 reflowable text-size picker
-│   ├── SettingsDialog.kt    # 🎨 theme, language and page-bar direction chooser
-│   ├── AccessibleControls.kt# ♿ raised-key buttons and focus/hover rings
-│   └── theme/Theme.kt       # 🎨 light, dark, AMOLED and dynamic palettes
+│   ├── AccessibleControls.kt # ♿ raised-key buttons and focus/hover rings
+│   ├── ConvertToPdfDialog.kt # 🧰 pages, size, fit, margins and titles
+│   ├── DocumentInfoDialog.kt # ✏️ editable metadata dialog
+│   ├── DpadFocus.kt          # 🎮 focus traversal, IME policy and key handling
+│   ├── PageSizeDialog.kt     # 📐 paper size picker
+│   ├── PageToolbar.kt        # 📍 page bar, its controller and jump handling
+│   ├── PlainTextReader.kt    # 📃 continuous/paged text view with selection
+│   ├── ReaderApp.kt          # 🖥️ Compose reader, menus and dialogs
+│   ├── ReaderConfig.kt       # ⚙️ reader timings, saved-state keys and limits
+│   ├── ReaderViewModel.kt    # 🧠 reader state, viewport, selection, reflow
+│   ├── SettingsDialog.kt     # 🎨 theme, language and page-bar direction chooser
+│   ├── TextSizeDialog.kt     # 🔠 text-size picker
+│   ├── ValueTextField.kt     # ⌨️ single-line field with the D-pad rules
+│   ├── ZoomMath.kt           # 🔍 zoom range and gesture maths
+│   └── theme/Theme.kt        # 🎨 light, dark, AMOLED and dynamic palettes
 app/src/main/cpp/            # 🔌 JNI bridge to static libqpdf
 │   ├── qpdf_jni.cpp         # 🔌 JNI entry points and QDF repair
 │   └── qpdf_config.h        # ⚙️ native qpdf options, PDF/A and ICC values
@@ -451,17 +432,19 @@ app/src/main/jniLibs/<abi>/  # 📦 stripped libqpdfjni.so per ABI
 app/src/test/                # 🧪 JVM tests (no device, no native code)
 app/src/androidTest/         # 🤖 MuPDF/qpdf integration tests + PDF writer
 tools/make_test_files.js     # 🛠️ generates manual-test documents + Gutenberg books
-tools/fetch-gutenberg.js    # 📚 standalone Project Gutenberg downloader
+tools/fetch-gutenberg.js     # 📚 standalone Project Gutenberg downloader
+tools/skills/                # 📚 durable engineering notes, indexed by tools/skills/README.md
 tools/                       # 🪟 Windows helpers: AVD, emulator, install, tests, gestures
 ```
 
-🧵 MuPDF's native objects are not concurrency-safe, so every MuPDF call runs on a
-single background thread (`MuPdf.dispatcher`). Pages are rendered into
+🧵 MuPDF's native objects are not concurrency-safe and its native context is
+per-thread, so every MuPDF call runs on one fixed background thread
+(`MuPdf.dispatcher`, a `newSingleThreadContext`). Pages are rendered into
 `ARGB_8888` bitmaps held in a byte-sized LRU cache; structured text is cached
 separately for selection.
 
-🔗 qpdf is independent of MuPDF and can be slow on large files, so it has its own
-serialized thread (`Qpdf.dispatcher`). It is built as a static library for each
+🔗 qpdf is independent of MuPDF and can be slow on large files, so it has its
+own serialized dispatcher (`Qpdf.dispatcher`, also `newSingleThreadContext`). It is built as a static library for each
 Android ABI and exposed through a tiny JNI function
 (`app/src/main/cpp/qpdf_jni.cpp`). The stripped `libqpdfjni.so` files are
 checked into `app/src/main/jniLibs/`, so a normal Gradle build never needs the
@@ -478,7 +461,7 @@ Tunable values live in a handful of places, depending on who consumes them:
 | What | Where | Why there |
 | --- | --- | --- |
 | User-visible text | `app/src/main/res/values/strings.xml` | Translatable, with plurals. Technical patterns such as the ISO date hint are marked `translatable="false"`. |
-| Other languages | `app/src/main/res/values-*/strings.xml` | Thirteen full translations plus regional overlays. The settings picker and `xml/locales_config.xml` are generated from these folders by `buildSrc`, so adding a folder is enough. `values-iw` stays `iw` because that is Android's legacy qualifier for Hebrew, even though the generated tag is `he`. |
+| Other languages | `app/src/main/res/values-*/strings.xml` | Sixteen translated folders (including five regional overlays) on top of the English base. The settings picker and `xml/locales_config.xml` are generated from these folders by `buildSrc`, so adding a folder is enough. `values-iw` stays `iw` because that is Android's legacy qualifier for Hebrew, even though the generated tag is `he`. |
 | Stored theme, language and page-bar direction | `data/AppSettings.kt` | The preference keys, the `PageDirection` enum and the locale wrapper. The language catalog itself comes from the generated `supported_language_tags` array. |
 | Colours and theme | `app/src/main/res/values/colors.xml`, `themes.xml` | Standard Android resource lookup. |
 | Semantic layout sizes | `app/src/main/res/values/dimens.xml` | Dialog heights, label columns, icon sizes and the selection outline. One-off spacing stays next to its composable. |
@@ -563,7 +546,7 @@ Three layers, all runnable from the repository root:
 - 📄 `app/src/test/README.md` - `PageRanges`, `DocumentFormats`, `DocumentInfo`,
   dates, plain-text decoding and metadata sidecars.
 - 📄 `app/src/androidTest/README.md` - opens, renders, selects, reorders,
-  rotates, normalizes and repairs through qpdf, unlocks AES-256 PDFs, rewrites
+  rotates, converts and repairs through qpdf, unlocks AES-256 PDFs, rewrites
   metadata and toggles plain-text monospace on real MuPDF. It also checks the
   accessibility tree (labels, 48dp targets, Tab order), the Hebrew toolbar, the
   leanback/banner manifest entries and every image-to-PDF conversion path.
@@ -601,6 +584,29 @@ toolbar, the overflow menu, Settings and the Convert dialog. On the phone AVD
 those cases are reported as skipped. `start-emulator.bat` refuses to add a
 second device and `run-instrumented-tests.bat` refuses to guess between two, so
 the phone and TV AVDs never run together.
+
+🪶 **Low-RAM machine?** Build, release the Gradle daemon, then boot one AVD.
+The daemon keeps 1-2 GB resident, and an emulator on top of that is what turns a
+test run into swapping:
+
+```bat
+:: one command: build, stop the daemon, start the AVD, run, stop the AVD
+tools\run-instrumented-tests.bat --start-emulator
+
+:: the same steps by hand
+gradlew.bat assembleDebug
+gradlew.bat --stop
+tools\start-emulator.bat pdfr_full
+tools\stop-emulator.bat
+```
+
+- Keep exactly one AVD running; `stop-emulator.bat` kills every connected
+  emulator and touches no physical device.
+- `create-test-avd.bat` defaults to 1536 MB; `tools\create-test-avd.bat pdfr_full 1024`
+  still runs the suite on a small host.
+- Close Android Studio while the command-line suite runs, and do not start
+  `capture-promo.js` or `reader-checks.bat` in the same session.
+
 
 🧾 The instrumented tests generate their own PDFs at runtime (including a
 password-protected one), so no test binaries are checked in. For manual
