@@ -87,8 +87,10 @@ adb shell am instrument -w -e class com.karako.pdfr.MuPdfDocumentInstrumentedTes
 - PDFs reject the text-only monospace override.
 - `DocumentStore`: importing copies into `cache/documents/<uuid>/<name>`, keeps
   the source timestamp, sanitises illegal characters, rejects empty files,
-  removes the previous document, allocates unique rewrite directories, clears
-  old share copies and deletes the sidecar with a discarded document.
+  removes the previous document (only entries that existed when the import
+  started, so a newer copy is never deleted), allocates unique rewrite
+  directories, clears old share copies and deletes the sidecar with a discarded
+  document.
 - Accessibility: the toolbar's content descriptions, 48dp minimum touch targets,
   the fixed Share → Info → Open → Save → Menu order, the enabled state
   of each button in the empty state, Tab reaching the overflow menu, and

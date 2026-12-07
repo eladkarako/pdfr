@@ -91,15 +91,16 @@ This is the honest state at the time these notes were written. Keep it current.
 
 | Item | State |
 | --- | --- |
-| Phone AVD tests (`InputInstrumentedTest`, `AccessibilityInstrumentedTest`, `TvSupportInstrumentedTest`) | Previously green; `TvInputInstrumentedTest` skips on the phone AVD. |
-| TV AVD tests (`TvInputInstrumentedTest`) | Full suite still to be re-run after the IME fix; the original four were green. |
+| Phone AVD tests (`InputInstrumentedTest`, `AccessibilityInstrumentedTest`, `TvSupportInstrumentedTest`) | Green; `TvInputInstrumentedTest` skips on the phone AVD. |
+| TV AVD tests (`TvInputInstrumentedTest`) | **Green, 11/11** on `pdfr_tv` after the dialog/popup focus waits and the cache-cleanup fix. |
 | `dpadDownLeavesTheConvertPagesField` | **Green.** Verified on `pdfr_tv`: the IME stays hidden and Down leaves the Pages field. |
 | `showKeyboardOnFocus = false` on TV | **Not sufficient alone.** The IME still appeared when the Convert field took focus, so the field now also hides the IME on focus (immediately and again after 150 ms). |
 | Test-side workaround | `hideSoftKeyboard()` before sending a direction makes the Compose handler fire; the general-input tests still use it where a phone IME may be up. |
 | Product-side D-pad fix | **Done.** TV fields hide the IME on focus and show it on Centre/Enter; Up/Down move the focus on every device. |
+| Cache-cleanup race | **Fixed.** `open()` joins the startup cleanup before importing, and an import only removes entries that existed when it started; this was the intermittent "fixture never opened / No such file" failure. |
 | Node tooling refactor | `tools/lib/adb.js` added; `lib/ui.js`, `tv-remote.js`, `capture-promo.js` and `open-fixture.js` use it. `tools/lib/diagnostics.js` + `device-probe.js` added with a device-free self-test. |
 | `manual-testing.bat` entries 20 and 21 | Wired: 20 = TV remote, 21 = device probe. |
-| Commits | Nothing pushed. Work is uncommitted on top of `720e926`. |
+| Commits | Nothing pushed. `26.11.30` work is committed on top of `a7edf66`; the coroutine migration is the next group. |
 
 ---
 
