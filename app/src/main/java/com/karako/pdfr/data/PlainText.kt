@@ -72,8 +72,13 @@ object PlainText {
      * all there would miss everything above and below it. The result matches
      * the numbered lines: a single trailing newline is dropped, while real
      * blank lines inside the document are preserved.
+     *
+     * Dropping that one suffix is equivalent to splitting into lines and
+     * joining them again, but it does not allocate a list of every line, which
+     * matters when the document is several megabytes and this runs on the tap
+     * that copies it.
      */
-    fun copyText(text: String): String = lines(text).joinToString("\n")
+    fun copyText(text: String): String = text.removeSuffix("\n")
 
     /** The number of digits needed by the largest line number, at least one. */
     fun lineNumberDigits(lineCount: Int): Int =
