@@ -130,6 +130,9 @@ class TvInputInstrumentedTest {
                 "the centre button did not open the Settings dialog",
                 waitForNode { it.text?.toString() == settingsTitle },
             )
+            // The title proves the dialog composed, not that its window owns
+            // the focus yet. A Back sent in that gap goes to the reader.
+            Thread.sleep(250)
 
             // Back must dismiss the dialog and leave the reader behind it.
             instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
@@ -165,23 +168,13 @@ class TvInputInstrumentedTest {
                 waitForAppWindow()
 
                 assertNotNull(
-                    "the fixture never opened",
+                    "the fixture never opened; windows: ${windowSummary()}",
                     waitForNode(attempts = 100) {
                         it.contentDescription?.toString() == saveAsLabel && it.isEnabled
                     },
                 )
 
-                openOverflowWithDpad(scenario)
-                val reachedConvert = reachMenuRow(convertLabel)
-                assertTrue(
-                    "the D-pad never reached the '$convertLabel' row; saw $lastFocusWalk",
-                    reachedConvert,
-                )
-                sendMenuKey(KeyEvent.KEYCODE_DPAD_CENTER)
-                assertNotNull(
-                    "the centre button did not open the Convert dialog",
-                    waitForNode { it.text?.toString() == convertBody },
-                )
+                openConvertWithDpad(scenario)
 
                 // The dialog is a long form and opens on the page-range field,
                 // so the remote has to walk down to the buttons.
@@ -311,8 +304,11 @@ class TvInputInstrumentedTest {
             sendMenuKey(KeyEvent.KEYCODE_DPAD_CENTER)
             assertNotNull(
                 "the centre button did not open Document info",
-                waitForNode { it.text?.toString() == documentInfoRow },
+                waitForNode { it.text?.toString() == filePropertiesLabel },
             )
+            // Let the dialog window take the focus before Back, or the reader
+            // window receives the key and the dialog stays up.
+            Thread.sleep(250)
 
             instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
             assertTrue(
@@ -363,7 +359,7 @@ class TvInputInstrumentedTest {
                 Thread.sleep(500)
                 waitForAppWindow()
                 assertNotNull(
-                    "the fixture never opened",
+                    "the fixture never opened; windows: ${windowSummary()}",
                     waitForNode(attempts = 100) {
                         it.contentDescription?.toString() == saveAsLabel && it.isEnabled
                     },
@@ -387,6 +383,15 @@ class TvInputInstrumentedTest {
             "the centre button did not open the Convert dialog",
             waitForNode { it.text?.toString() == convertBody },
         )
+        // The body text is in the tree as soon as the dialog composes, which can
+        // still be before its window owns the focus. A key sent in that gap goes
+        // to the reader and the dialog ignores it. The Pages field taking focus
+        // proves the dialog window is the active one.
+        assertNotNull(
+            "the Convert dialog never took focus on its Pages field",
+            waitForNode { it.isEditable && it.isFocused },
+        )
+        Thread.sleep(200)
     }
 
     /**
@@ -488,6 +493,37 @@ class TvInputInstrumentedTest {
             "the centre button did not open the overflow menu",
             waitForNode { it.text?.toString() == convertLabel },
         )
+        // A popup composes its rows before it owns the window focus. A key
+        // sent in that gap goes to the reader underneath, so wait until one of
+        // the rows is focused before sending Back or another Centre press.
+        assertTrue(
+            "the overflow menu never took the focus; saw ${settledCaption()}",
+            waitForMenuFocus(),
+        )
+    }
+
+    /**
+     * True once a popup row owns the focus. The row must be one of the menu
+     * captions, so the toolbar button that opened the popup cannot pass for it.
+     */
+    private fun waitForMenuFocus(timeoutMs: Long = 2000): Boolean {
+        val rows = setOf(
+            shareRow,
+            documentInfoRow,
+            openLabel,
+            saveAsRow,
+            saveAsLabel,
+            convertLabel,
+            settingsRow,
+            exitLabel,
+        )
+        val deadline = System.currentTimeMillis() + timeoutMs
+        while (System.currentTimeMillis() < deadline) {
+            val caption = focusedCaption()
+            if (caption != null && caption in rows) return true
+            Thread.sleep(50)
+        }
+        return false
     }
 
     private var lastFocusWalk = ""
@@ -684,5 +720,35 @@ class TvInputInstrumentedTest {
         var focused = false
         scenario.onActivity { focused = it.hasWindowFocus() }
         return focused
+    }
+
+    /** Visible captions per window, for a failure message. */
+    private fun windowSummary(): String {
+        val roots = mutableListOf<AccessibilityNodeInfo>()
+        instrumentation.uiAutomation.rootInActiveWindow?.let { roots += it }
+        runCatching { instrumentation.uiAutomation.windows }
+            .getOrNull()
+            ?.mapNotNull { it.root }
+            ?.let { roots += it }
+
+        return roots.joinToString(" ;; ") { root ->
+            val captions = mutableListOf<String>()
+            collectCaptions(root, captions, limit = 8)
+            "${root.packageName}/${root.className}: ${captions.joinToString(" | ")}"
+        }
+    }
+
+    private fun collectCaptions(
+        node: AccessibilityNodeInfo,
+        out: MutableList<String>,
+        limit: Int,
+    ) {
+        if (out.size >= limit) return
+        val caption = node.text?.toString()?.takeIf { it.isNotBlank() }
+            ?: node.contentDescription?.toString()?.takeIf { it.isNotBlank() }
+        if (caption != null) out += caption
+        for (index in 0 until node.childCount) {
+            node.getChild(index)?.let { collectCaptions(it, out, limit) }
+        }
     }
 }

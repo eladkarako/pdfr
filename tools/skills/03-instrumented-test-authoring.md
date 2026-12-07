@@ -154,6 +154,29 @@ private fun isImeShown(): Boolean =
 Do **not** send Back unconditionally: if no IME is up, Back dismisses the
 dialog and the failure looks unrelated.
 
+### A new window needs focus before it gets keys
+
+A dialog's text appears in the accessibility tree as soon as it composes, but
+its **window** can take focus a moment later. A key pressed in that gap goes to
+the window that still has focus — the activity — so Back looks like it did
+nothing: the reader stays, the dialog stays, and the assertion fails. This is
+intermittent, because it depends on how busy the device is.
+
+Wait for a signal that belongs to the new window, then give it a short settle:
+
+```kotlin
+// Dialog body text proves it composed, not that it owns the focus.
+assertNotNull(waitForNode { it.text?.toString() == bodyText })
+// An editable child that is focused can only happen once the dialog window
+// is active, because focus follows the active window.
+assertNotNull(waitForNode { it.isEditable && it.isFocused })
+Thread.sleep(200)
+```
+
+For a dialog without a field, wait for a body node unique to it and settle
+200–250 ms. The same rule applies to a popup menu: wait until one of its rows
+owns the focus before sending Back or Centre.
+
 ### Below-the-fold fields
 
 A tall dialog exposes only the visible children in the accessibility tree, and
