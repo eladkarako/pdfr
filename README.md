@@ -414,13 +414,16 @@ app/src/main/java/com/karako/pdfr/
 │   ├── ConvertToPdfDialog.kt # 🧰 pages, size, fit, margins and titles
 │   ├── DocumentInfoDialog.kt # ✏️ editable metadata dialog
 │   ├── DpadFocus.kt          # 🎮 focus traversal, IME policy and key handling
+│   ├── PageActionDialogs.kt  # 🔢 reorder/rotate dialogs + range error text
 │   ├── PageSizeDialog.kt     # 📐 paper size picker
 │   ├── PageToolbar.kt        # 📍 page bar, its controller and jump handling
+│   ├── PasswordDialogs.kt    # 🔒 open/unlock and remove-restrictions dialogs
 │   ├── PlainTextReader.kt    # 📃 continuous/paged text view with selection
 │   ├── ReaderApp.kt          # 🖥️ Compose reader, menus and dialogs
 │   ├── ReaderConfig.kt       # ⚙️ reader timings, saved-state keys and limits
 │   ├── ReaderViewModel.kt    # 🧠 reader state, viewport, selection, reflow
 │   ├── SettingsDialog.kt     # 🎨 theme, language and page-bar direction chooser
+│   ├── StatePanes.kt         # ⏳ loading, empty, failed and locked panes
 │   ├── TextSizeDialog.kt     # 🔠 text-size picker
 │   ├── ValueTextField.kt     # ⌨️ single-line field with the D-pad rules
 │   ├── ZoomMath.kt           # 🔍 zoom range and gesture maths
