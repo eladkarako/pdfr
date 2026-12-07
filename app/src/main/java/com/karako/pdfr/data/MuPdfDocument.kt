@@ -57,9 +57,12 @@ data class TextSelection(
 /**
  * A single open MuPDF document.
  *
- * Every method is synchronized and must be called on PDFr's dedicated MuPDF
- * thread (see [MuPdf]). MuPDF's Java bindings use a per-thread context and its
- * native objects are not safe to use concurrently.
+ * Every method must be called on PDFr's dedicated MuPDF thread (see [MuPdf]).
+ * MuPDF's Java bindings use a per-thread context and its native objects are not
+ * safe to use concurrently, so the dispatcher is the real serialization point.
+ * The per-method monitors and the volatile [closed] flag guard the Kotlin-side
+ * state (caches, close) against a call that escapes the dispatcher; they cannot
+ * make a native call on a foreign thread safe.
  */
 class MuPdfDocument private constructor(
     val file: File,
