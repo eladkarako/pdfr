@@ -413,13 +413,23 @@ eaten. The fix that worked is to hide the IME explicitly when a TV field gains
 focus, then show it on Centre/Enter:
 
 ```kotlin
+val scope = rememberCoroutineScope()
 val hideImeOnFocus = onFocusChanged { state ->
     if (television && state.isFocused) {
         keyboard?.hide()
-        view.postDelayed({ keyboard?.hide() }, 150) // win the race with Compose's show
+        // win the race with Compose's own show request
+        scope.launch {
+            delay(ReaderConfig.IME_HIDE_RETRY_MS)
+            keyboard?.hide()
+        }
     }
 }
 ```
+
+The retry runs in the field's own composition scope rather than
+`View.postDelayed`: a posted hide survives the field and can drop the keyboard
+of whatever the viewer focuses next, while a scoped coroutine is cancelled when
+the field leaves the composition.
 
 `TvInputInstrumentedTest#dpadDownLeavesTheConvertPagesField` now passes on
 `pdfr_tv`: `waitForImeHidden(scenario)` is true and Down moves the focus out of
