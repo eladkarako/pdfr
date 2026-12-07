@@ -13,6 +13,7 @@
 * the main-thread and lifecycle skill now documents the dedicated native dispatchers, the coroutine Exit, the field-scoped keyboard hide and the cache-cleanup ordering; `MuPdfDocument`'s class comment states that the dispatcher is the real serialization point and the monitors only guard Kotlin-side state.
 * **Copy all** no longer splits the whole document into a list of lines just to re-join it: dropping one trailing newline is equivalent, so tapping Copy all on a multi-megabyte text file does not allocate every line on the main thread.
 * failures that used to be swallowed now reach logcat under the `PDFr` tag: MuPDF cleanup, qpdf rewrites and the convert, save, metadata and rewrite paths log the exception before showing their short message, and the toast flow keeps the newest notice instead of silently dropping it when several land at once.
+* plain text is split into lines while the document is opened on the MuPDF thread, so a multi-megabyte text file no longer spends its first frame splitting itself on the main thread.
 * dropped the last **Normalize** names and its dead option factory, moved the classic bevel greys into `colors.xml`, and removed four unused strings. (59728af, ec7dd71, 6150cac, 2cf0fd7)
 * added checks for the Convert menu entry's accessibility name, release activation, the focus ring and focus dismissal, and an overlong PDF label that must stay in its band. (c982a1a, fc98f30, 720e926)
 

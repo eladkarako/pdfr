@@ -66,6 +66,12 @@ sealed interface ReaderState {
         val monospaceAvailable: Boolean = false,
         /** Decoded text for the custom plain-text reader; null for other formats. */
         val plainText: String? = null,
+        /**
+         * [plainText] split into lines, prepared off the main thread. The
+         * reader draws these directly, so a large file does not have to be
+         * split again during composition.
+         */
+        val plainTextLines: List<String> = emptyList(),
         val textSizePt: Int,
         val singlePage: Boolean,
         val lineWrap: Boolean,
@@ -239,6 +245,8 @@ class ReaderViewModel(
         val document: MuPdfDocument,
         val info: DocumentInfo,
         val plainText: String?,
+        /** [plainText] already split into lines, built on the MuPDF thread. */
+        val plainTextLines: List<String>,
         val layout: LayoutSpec?,
     )
 
@@ -626,7 +634,11 @@ class ReaderViewModel(
                 )
             }
             val text = if (doc.isPlainText) PlainText.read(file) else null
-            OpenedDocument(doc, documentInfo, text, appliedLayout)
+            // Split here, on the MuPDF thread: the reader composes the lines
+            // straight into a lazy list, and splitting a multi-megabyte file on
+            // the main thread is a visible first-frame hitch.
+            val lines = text?.let(PlainText::lines).orEmpty()
+            OpenedDocument(doc, documentInfo, text, lines, appliedLayout)
         } catch (t: Throwable) {
             runCatching { doc.close() }
             throw t
@@ -790,6 +802,7 @@ class ReaderViewModel(
             val opened = openedResult.document
             val info = openedResult.info
             val plainText = openedResult.plainText
+            val plainTextLines = openedResult.plainTextLines
             lastLayout = openedResult.layout
 
             if (version != generation) {
@@ -831,6 +844,7 @@ class ReaderViewModel(
                 monospace = monospace,
                 monospaceAvailable = opened.isPlainText,
                 plainText = plainText,
+                plainTextLines = plainTextLines,
                 textSizePt = textSizePt,
                 singlePage = singlePage,
                 lineWrap = lineWrap,

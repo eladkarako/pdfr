@@ -1142,6 +1142,7 @@ private fun DocumentReader(
             )
             PlainTextReader(
                 text = plainText,
+                lines = state.plainTextLines,
                 textSizePt = state.textSizePt,
                 monospace = state.monospace,
                 singlePage = state.singlePage,

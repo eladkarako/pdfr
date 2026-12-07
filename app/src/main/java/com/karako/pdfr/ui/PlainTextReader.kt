@@ -78,6 +78,7 @@ import kotlinx.coroutines.launch
 @Composable
 internal fun PlainTextReader(
     text: String,
+    lines: List<String>,
     textSizePt: Int,
     monospace: Boolean,
     singlePage: Boolean,
@@ -89,7 +90,6 @@ internal fun PlainTextReader(
 ) {
     val density = LocalDensity.current
     val measurer = rememberTextMeasurer()
-    val lines = remember(text) { PlainText.lines(text) }
     val lineStyle = remember(textSizePt, monospace) {
         TextStyle(
             fontSize = ptToSp(textSizePt),
