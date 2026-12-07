@@ -887,13 +887,10 @@ class InputInstrumentedTest {
         Thread.sleep(150)
     }
 
-    private fun waitForFocus(label: String, attempts: Int = 40): Boolean {
-        repeat(attempts) {
-            if (focusedLabel() == label) return true
-            Thread.sleep(50)
+    private fun waitForFocus(label: String, attempts: Int = 40): Boolean =
+        TestWait.until(timeoutMs = attempts * 50L, intervalMs = 50) {
+            focusedLabel() == label
         }
-        return false
-    }
 
     private fun focusedLabel(): String? {
         val root = instrumentation.uiAutomation.rootInActiveWindow ?: return null
@@ -901,31 +898,31 @@ class InputInstrumentedTest {
         return findNode(root) { it.isFocused }?.contentDescription?.toString()
     }
 
-    private fun waitForAppWindow(): AccessibilityNodeInfo {
-        repeat(50) {
-            val root = instrumentation.uiAutomation.rootInActiveWindow
-            if (root != null && root.packageName == context.packageName) return root
-            Thread.sleep(100)
-        }
-        error("the PDFr window did not become active")
-    }
+    private fun waitForAppWindow(): AccessibilityNodeInfo =
+        TestWait.value(5_000) {
+            instrumentation.uiAutomation.rootInActiveWindow
+                ?.takeIf { it.packageName == context.packageName }
+        } ?: error("the PDFr window did not become active")
 
     private fun waitForNode(
         attempts: Int = 50,
         predicate: (AccessibilityNodeInfo) -> Boolean,
-    ): AccessibilityNodeInfo? {
-        repeat(attempts) {
-            val roots = mutableListOf<AccessibilityNodeInfo>()
-            instrumentation.uiAutomation.rootInActiveWindow?.let { roots += it }
-            runCatching { instrumentation.uiAutomation.windows }
-                .getOrNull()
-                ?.mapNotNull { it.root }
-                ?.let { roots += it }
+    ): AccessibilityNodeInfo? =
+        TestWait.value(timeoutMs = attempts * TestWait.INTERVAL_MS) {
+            findNodeNow(predicate)
+        }
 
-            roots.forEach { root ->
-                findNode(root, predicate)?.let { return it }
-            }
-            Thread.sleep(100)
+    /** Scans every live window once; the polling and the deadline live in [TestWait]. */
+    private fun findNodeNow(predicate: (AccessibilityNodeInfo) -> Boolean): AccessibilityNodeInfo? {
+        val roots = mutableListOf<AccessibilityNodeInfo>()
+        instrumentation.uiAutomation.rootInActiveWindow?.let { roots += it }
+        runCatching { instrumentation.uiAutomation.windows }
+            .getOrNull()
+            ?.mapNotNull { it.root }
+            ?.let { roots += it }
+
+        roots.forEach { root ->
+            findNode(root, predicate)?.let { return it }
         }
         return null
     }
@@ -933,12 +930,8 @@ class InputInstrumentedTest {
     private fun waitForNodeGone(
         attempts: Int = 40,
         predicate: (AccessibilityNodeInfo) -> Boolean,
-    ): Boolean {
-        repeat(attempts) {
-            if (waitForNode(attempts = 1, predicate = predicate) == null) return true
-            Thread.sleep(100)
-        }
-        return false
+    ): Boolean = TestWait.until(timeoutMs = attempts * TestWait.INTERVAL_MS) {
+        findNodeNow(predicate) == null
     }
 
     private fun findNode(
@@ -1137,11 +1130,9 @@ class InputInstrumentedTest {
     }
 
     private fun waitForWindowFocus(scenario: ActivityScenario<MainActivity>) {
-        repeat(100) {
-            if (hasWindowFocus(scenario)) return
-            Thread.sleep(100)
+        if (!TestWait.until(10_000) { hasWindowFocus(scenario) }) {
+            error("the PDFr activity did not gain window focus")
         }
-        error("the PDFr activity did not gain window focus")
     }
 
     private fun hasWindowFocus(scenario: ActivityScenario<MainActivity>): Boolean {

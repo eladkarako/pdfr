@@ -433,14 +433,7 @@ class TvInputInstrumentedTest {
     private fun waitForImeHidden(
         scenario: ActivityScenario<MainActivity>,
         timeoutMs: Long = 2000,
-    ): Boolean {
-        val deadline = System.currentTimeMillis() + timeoutMs
-        while (System.currentTimeMillis() < deadline) {
-            if (!isImeVisible(scenario)) return true
-            Thread.sleep(100)
-        }
-        return false
-    }
+    ): Boolean = TestWait.until(timeoutMs) { !isImeVisible(scenario) }
 
     private fun isTelevision(): Boolean {
         val mode = context.resources.configuration.uiMode and Configuration.UI_MODE_TYPE_MASK
@@ -517,13 +510,9 @@ class TvInputInstrumentedTest {
             settingsRow,
             exitLabel,
         )
-        val deadline = System.currentTimeMillis() + timeoutMs
-        while (System.currentTimeMillis() < deadline) {
-            val caption = focusedCaption()
-            if (caption != null && caption in rows) return true
-            Thread.sleep(50)
+        return TestWait.until(timeoutMs, 50) {
+            focusedCaption()?.let { it in rows } == true
         }
-        return false
     }
 
     private var lastFocusWalk = ""
@@ -600,22 +589,8 @@ class TvInputInstrumentedTest {
      * based on that stale reading overshoots the intended row. Waiting for the
      * caption to hold still keeps one press per step.
      */
-    private fun settledCaption(timeoutMs: Long = 2000): String? {
-        val deadline = System.currentTimeMillis() + timeoutMs
-        var last: String? = null
-        var changedAt = System.currentTimeMillis()
-        while (System.currentTimeMillis() < deadline) {
-            val current = focusedCaption()
-            if (current != last) {
-                last = current
-                changedAt = System.currentTimeMillis()
-            } else if (System.currentTimeMillis() - changedAt >= 250) {
-                return current
-            }
-            Thread.sleep(50)
-        }
-        return last
-    }
+    private fun settledCaption(timeoutMs: Long = 2000): String? =
+        TestWait.stable(timeoutMs, stableForMs = 250, intervalMs = 50) { focusedCaption() }
 
     /**
      * Returns the caption of the focused node. The active window wins, so a
@@ -655,31 +630,31 @@ class TvInputInstrumentedTest {
         return null
     }
 
-    private fun waitForAppWindow(): AccessibilityNodeInfo {
-        repeat(50) {
-            val root = instrumentation.uiAutomation.rootInActiveWindow
-            if (root != null && root.packageName == context.packageName) return root
-            Thread.sleep(100)
-        }
-        error("the PDFr window did not become active")
-    }
+    private fun waitForAppWindow(): AccessibilityNodeInfo =
+        TestWait.value(5_000) {
+            instrumentation.uiAutomation.rootInActiveWindow
+                ?.takeIf { it.packageName == context.packageName }
+        } ?: error("the PDFr window did not become active")
 
     private fun waitForNode(
         attempts: Int = 50,
         predicate: (AccessibilityNodeInfo) -> Boolean,
-    ): AccessibilityNodeInfo? {
-        repeat(attempts) {
-            val roots = mutableListOf<AccessibilityNodeInfo>()
-            instrumentation.uiAutomation.rootInActiveWindow?.let { roots += it }
-            runCatching { instrumentation.uiAutomation.windows }
-                .getOrNull()
-                ?.mapNotNull { it.root }
-                ?.let { roots += it }
+    ): AccessibilityNodeInfo? =
+        TestWait.value(timeoutMs = attempts * TestWait.INTERVAL_MS) {
+            findNodeNow(predicate)
+        }
 
-            roots.forEach { root ->
-                findNode(root, predicate)?.let { return it }
-            }
-            Thread.sleep(100)
+    /** Scans every live window once; the polling and the deadline live in [TestWait]. */
+    private fun findNodeNow(predicate: (AccessibilityNodeInfo) -> Boolean): AccessibilityNodeInfo? {
+        val roots = mutableListOf<AccessibilityNodeInfo>()
+        instrumentation.uiAutomation.rootInActiveWindow?.let { roots += it }
+        runCatching { instrumentation.uiAutomation.windows }
+            .getOrNull()
+            ?.mapNotNull { it.root }
+            ?.let { roots += it }
+
+        roots.forEach { root ->
+            findNode(root, predicate)?.let { return it }
         }
         return null
     }
@@ -687,12 +662,8 @@ class TvInputInstrumentedTest {
     private fun waitForNodeGone(
         attempts: Int = 40,
         predicate: (AccessibilityNodeInfo) -> Boolean,
-    ): Boolean {
-        repeat(attempts) {
-            if (waitForNode(attempts = 1, predicate = predicate) == null) return true
-            Thread.sleep(100)
-        }
-        return false
+    ): Boolean = TestWait.until(timeoutMs = attempts * TestWait.INTERVAL_MS) {
+        findNodeNow(predicate) == null
     }
 
     private fun findNode(
@@ -709,11 +680,9 @@ class TvInputInstrumentedTest {
     }
 
     private fun waitForWindowFocus(scenario: ActivityScenario<MainActivity>) {
-        repeat(100) {
-            if (hasWindowFocus(scenario)) return
-            Thread.sleep(100)
+        if (!TestWait.until(10_000) { hasWindowFocus(scenario) }) {
+            error("the PDFr activity did not gain window focus")
         }
-        error("the PDFr activity did not gain window focus")
     }
 
     private fun hasWindowFocus(scenario: ActivityScenario<MainActivity>): Boolean {
