@@ -71,6 +71,13 @@ if %DEVICE_COUNT%==1 if not defined DEVICE (
 
 if not defined DEVICE (
   if defined START_EMULATOR (
+    rem The daemon keeps the build's heap for a while. On a low-RAM machine
+    rem that is the difference between a responsive AVD and swapping, and a
+    rem test run does not need the daemon again.
+    echo [PDFr] Stopping the Gradle daemon so the AVD gets the RAM...
+    pushd "%PDFR_ROOT%"
+    call ".\gradlew.bat" --stop >nul 2>&1
+    popd
     echo [PDFr] No device connected, starting the emulator...
     call "%TOOLS_DIR%start-emulator.bat"
     if errorlevel 1 exit /b 1

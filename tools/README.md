@@ -163,6 +163,38 @@ Result: the emulator window closes and adb reports no device. Use it after the
 instrumented tests or a capture run to release the RAM, and before switching
 between the phone and TV AVDs.
 
+### Low-RAM machines
+
+One emulator at a time is the rule everywhere, but a low-RAM host needs one
+more: Gradle and the AVD should not hold their heaps at the same time. Build
+first, release the daemon, then boot one AVD.
+
+```bat
+:: one command: build, stop the daemon, start the AVD, run, stop the AVD
+tools\run-instrumented-tests.bat --start-emulator
+
+:: the same steps by hand
+gradlew.bat assembleDebug
+gradlew.bat --stop
+tools\start-emulator.bat pdfr_full
+tools\run-instrumented-tests.bat com.karako.pdfr.DocumentStoreInstrumentedTest
+tools\stop-emulator.bat
+```
+
+- `create-test-avd.bat` defaults to 1536 MB. Drop to 1024 MB
+  (`tools\create-test-avd.bat pdfr_full 1024`) when the host swaps; the
+  instrumented suite still fits, only the animation-heavy manual checks get
+  slower.
+- The Gradle daemon keeps roughly 1-2 GB resident. `gradlew.bat --stop` frees it
+  immediately; the next build pays a cold start, which is cheaper than swapping
+  while an AVD boots.
+- Never run `capture-promo.js` or `reader-checks.bat` alongside the instrumented
+  suite: each builds or drives an emulator of its own.
+- Close Android Studio while a command-line suite runs. Its Gradle daemon and
+  the test daemon are separate processes with separate heaps.
+- `tools\stop-emulator.bat` sends `adb emu kill` to every connected emulator, so
+  a stray second AVD cannot keep the RAM.
+
 ## Build and install
 
 ### `install-debug.bat [abi]`
@@ -305,9 +337,9 @@ tools\run-instrumented-tests.bat com.karako.pdfr.TvInputInstrumentedTest
 The class filter maps to `am instrument -e class`. The script uses the first
 connected device, so it refuses to run when more than one is attached: keep one
 phone or TV AVD running and stop it before starting the other. `--start-emulator`
-starts the AVD only after the build, so Gradle and the emulator do not compete
-for RAM; without it, the script fails early with a hint when no device is
-attached.
+starts the AVD only after the build and stops the Gradle daemon first, so Gradle
+and the emulator do not compete for RAM; without it, the script fails early with
+a hint when no device is attached.
 
 The build runs from the repository root, so the script also works when started
 in `tools\`. It inspects the runner's own report (`FAILURES!!!`,
@@ -753,8 +785,8 @@ tools\show-cache.bat
 `run-as` listing of `cache/documents`, including the per-import folders.
 
 Result: the cache file names and sizes. Use it after reordering, rotating,
-normalizing or fixing: the new copy should be there and the replaced one
-should be gone.
+converting, resizing pages or fixing: the new copy should be there and the
+replaced one should be gone.
 
 ### `logcat-app.bat`
 
@@ -802,19 +834,19 @@ the same route, in order, for a full manual pass:
    deleted, so the result keeps only page 1-3, 7, 9-14 and then page 3 again.
 6. **Rotate 180°** - overflow -> Rotate 180° -> keep the full range to turn every
    page upside down, or enter `2,4` to rotate only those pages.
-7. **Normalize** - overflow -> Normalize -> choose options and apply. qpdf
-   writes `... (normalized).pdf`; the new copy opens with the same page count.
-   With **Linearize** selected the first 8 KiB of the file should contain
-   `/Linearized`; with **PDF/A-2b** selected it should contain `/GTS_PDFA1`
-   and `pdfaid:part`. Try a run with image optimisation and JPEG quality 70 to
-   confirm the images still render.
+7. **Convert to PDF** - overflow -> Convert to PDF (formerly Normalize) ->
+   choose options and apply. qpdf writes `... (converted).pdf`; the new copy
+   opens with the same page count. With **Linearize** selected the first 8 KiB
+   of the file should contain `/Linearized`; with **PDF/A-2b** selected it
+   should contain `/GTS_PDFA1` and `pdfaid:part`. Try a run with image
+   optimisation and JPEG quality 70 to confirm the images still render.
 8. **Fix PDF** - overflow -> Fix PDF -> qpdf writes `... (fixed).pdf` and opens
    it with the same content. With no document open, the overflow menu offers
    only **Fix PDF**; choosing it opens the picker and repairs the selected PDF
    as soon as it loads. The entry is absent for plain text, EPUB, images and
    other non-PDF documents.
 9. **Encrypted PDF** - open `dummy-encrypted.pdf`, password `secret`. Reorder,
-   rotate, normalize or fix it; the replacement opens without a password.
+   rotate, convert or fix it; the replacement opens without a password.
 10. **TXT reading** - open `notes.txt`, `README.nfo` or `book.text`. The custom
     plain-text view shows one continuous page, line numbers and wrapped lines;
     the overflow menu starts with **Copy all**, then a divider, then the

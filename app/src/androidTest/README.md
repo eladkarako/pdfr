@@ -36,6 +36,7 @@ adb shell am instrument -w -e class com.karako.pdfr.MuPdfDocumentInstrumentedTes
 | File                                   | Purpose                                                                                                                                                                                                                                                                                                     |
 |----------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `TestPdfWriter.kt`                     | A tiny PDF writer (no dependencies) using the built-in Helvetica font. Every page gets a visible, extractable label such as `Fixture page 3`.                                                                                                                                                               |
+| `TestWait.kt`                          | Bounded polling helpers: `until` (a condition becomes true), `value` (a non-null read) and `stable` (a value that held still). Used by the UI tests instead of hand-rolled deadline loops.                                                                                                                  |
 | `MuPdfDocumentInstrumentedTest.kt`     | Opens, renders, selects text, reorders/rotates/normalizes/fixes, edits PDF metadata, and reopens rewritten PDFs. Also covers password prompts, AES-256 fixtures, the plain-text monospace toggle, Markdown (including long-suffix aliases), single-page images, and fixed-layout/reflowable zoom rendering. |
 | `QpdfDecryptInstrumentedTest.kt`       | Calls qpdf's decrypt/restriction-removal bridge directly and opens an encrypted PDF through the real view model, proving the cached copy is unencrypted and opens with no password.                                                                                                                         |
 | `ImageMetadataInstrumentedTest.kt`     | Reads and writes JPEG/PNG/WebP metadata through the real Android `ExifInterface`, checks XMP/IPTC/ICC fallbacks and sidecar behaviour, and verifies that unsupported formats stay read-only.                                                                                                                |
@@ -57,9 +58,10 @@ adb shell am instrument -w -e class com.karako.pdfr.MuPdfDocumentInstrumentedTes
 - `Reorder`: page order and duplicates are preserved (`[2, 0, 0, 3]` becomes
   pages 3, 1, 1, 4 of the source).
 - `Rotate 180°`: only the listed pages get `/Rotate 180`, the others stay at 0.
-- `Normalize`: qpdf writes a file whose header contains `/Linearized` when
-  linearization is selected, adds `/GTS_PDFA1` and `pdfaid:part` when PDF/A is
-  selected, and the result still opens and renders with MuPDF.
+- `Normalize` (now the qpdf pass behind **Convert to PDF**): qpdf writes a file
+  whose header contains `/Linearized` when linearization is selected, adds
+  `/GTS_PDFA1` and `pdfaid:part` when PDF/A is selected, and the result still
+  opens and renders with MuPDF.
 - `Fix PDF`: qpdf's QDF repair cycle writes a normal PDF with no `%QDF` markers
   that still opens and renders every page with MuPDF.
 - PDF metadata: a rewrite sets title/author/creation date, and an empty value
@@ -131,3 +133,54 @@ Copy and the menu/dialog checks; see `tools\README.md`.
 `MuPdfDocumentInstrumentedTest` dispatches every MuPDF call through
 `MuPdf.dispatcher` and every qpdf call through `Qpdf.dispatcher`, matching the
 contract in the app.
+
+## Waiting in a UI test
+
+Use `TestWait` for anything that waits for a *state*:
+
+```kotlin
+// a condition becomes true
+assertTrue(TestWait.until(2_000) { !isImeVisible(scenario) })
+
+// a read produces a node, a caption, a window
+val root = TestWait.value(5_000) {
+    instrumentation.uiAutomation.rootInActiveWindow
+        ?.takeIf { it.packageName == context.packageName }
+} ?: error("the PDFr window did not become active")
+
+// accept a caption only once it has stopped changing
+val caption = TestWait.stable(stableForMs = 250) { focusedCaption() }
+```
+
+A plain `Thread.sleep` remains correct between an input event and the frame it
+causes (there is no state to observe yet), and for animation settles such as
+the 150 ms after a press. Keep those short and local; do not build a polling
+loop by hand, because it either polls forever or sleeps longer than it needs to.
+
+## Low-RAM machines
+
+Each emulator is a large RAM consumer, and so is the Gradle daemon. Treat them
+as mutually exclusive: build first, stop the daemon, then start one AVD.
+
+```bat
+:: build while no emulator runs
+tools\run-instrumented-tests.bat --start-emulator
+
+:: or, manually
+gradlew.bat assembleDebug
+gradlew.bat --stop
+tools\start-emulator.bat
+```
+
+- One AVD at a time. `start-emulator.bat` refuses a second device and
+  `run-instrumented-tests.bat` refuses to guess between two.
+- After the suite, `tools\stop-emulator.bat` and `gradlew.bat --stop` release
+  both the emulator RAM and the Gradle daemon (about 1-2 GB).
+- `create-test-avd.bat` defaults to 1536 MB; pass a smaller value such as
+  `tools\create-test-avd.bat pdfr_full 1024` if the host is low on RAM, and
+  avoid the TV AVD and the phone AVD in the same session.
+- Close Android Studio (and its Gradle daemon) while the AVD runs if the host
+  still swaps; the command-line scripts never need it.
+- Do not run `capture-promo.js`, `reader-checks.bat` and the instrumented suite
+  at the same time: each starts its own build or emulator work.
+
