@@ -8,6 +8,7 @@ import android.provider.MediaStore
 import android.provider.OpenableColumns
 import com.karako.pdfr.R
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
@@ -147,6 +148,10 @@ object DocumentStore {
         lastModified: Long? = null,
     ): File =
         withContext(Dispatchers.IO) {
+            // A cancelled open must not import or clean up at all: its caller
+            // has already moved on to another document.
+            ensureActive()
+
             val root = File(context.cacheDir, StorageConfig.CACHE_DIR).apply { mkdirs() }
 
             // Remember what was there before this import. Only those entries may
@@ -192,7 +197,10 @@ object DocumentStore {
 
             // The new document is now the only one worth keeping. Skip anything
             // that appeared after this import started: that is another import's
-            // document, not a leftover.
+            // document, not a leftover. A cancelled import must not delete
+            // anything either, or it could remove the file the newer open is
+            // about to show.
+            ensureActive()
             stale.forEach { child -> runCatching { child.deleteRecursively() } }
             target
         }
