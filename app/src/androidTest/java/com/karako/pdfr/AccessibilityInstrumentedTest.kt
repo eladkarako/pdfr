@@ -349,7 +349,7 @@ class AccessibilityInstrumentedTest {
                 val gap = convertBounds.top - saveBounds.bottom
                 assertTrue(
                     "Convert is not directly below Save as: gap=${gap}px, " +
-                        "save=$saveBounds, convert=$convertBounds",
+                            "save=$saveBounds, convert=$convertBounds",
                     gap >= -density && gap <= 2 * density,
                 )
 

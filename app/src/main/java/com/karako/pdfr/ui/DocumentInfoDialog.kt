@@ -171,7 +171,9 @@ internal fun DocumentInfoDialog(
                                     ),
                                 )
                             },
-                            modifier = Modifier.weight(1f).dpadFocusTraversal(),
+                            modifier = Modifier
+                                .weight(1f)
+                                .dpadFocusTraversal(),
                             singleLine = true,
                             label = { Text(stringResource(R.string.file_name)) },
                             isError = !draft.fileNameValid,

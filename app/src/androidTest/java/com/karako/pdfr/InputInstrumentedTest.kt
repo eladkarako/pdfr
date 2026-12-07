@@ -240,7 +240,7 @@ class InputInstrumentedTest {
             val changed = ringChange(before, after, bounds)
             assertTrue(
                 "hovering '$menuLabel' did not paint the dotted focus ring " +
-                    "($changed pixels changed in the ring band)",
+                        "($changed pixels changed in the ring band)",
                 changed > 40,
             )
             assertNull(
@@ -373,7 +373,7 @@ class InputInstrumentedTest {
             val changed = ringChange(focused, unfocused, bounds)
             assertTrue(
                 "the focus ring disappeared when the key was released " +
-                    "($changed pixels changed in the ring band)",
+                        "($changed pixels changed in the ring band)",
                 changed > 40,
             )
         }
@@ -825,9 +825,12 @@ class InputInstrumentedTest {
         val focusedText = if (focused == null) "none" else
             "'${focused.text}'@${boundsOf(focused)}"
         return "focused=$focusedText " +
-            findNodes(root) { it.isEditable }.joinToString(prefix = "editable=[", postfix = "]") {
-                "'${it.text}'@${boundsOf(it)}"
-            }
+                findNodes(root) { it.isEditable }.joinToString(
+                    prefix = "editable=[",
+                    postfix = "]"
+                ) {
+                    "'${it.text}'@${boundsOf(it)}"
+                }
     }
 
     /**
@@ -1121,8 +1124,8 @@ class InputInstrumentedTest {
                 val first = before.getPixel(x, y)
                 val second = after.getPixel(x, y)
                 val delta = abs(Color.red(first) - Color.red(second)) +
-                    abs(Color.green(first) - Color.green(second)) +
-                    abs(Color.blue(first) - Color.blue(second))
+                        abs(Color.green(first) - Color.green(second)) +
+                        abs(Color.blue(first) - Color.blue(second))
                 if (delta > 60) changed += 1
             }
         }

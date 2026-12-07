@@ -104,7 +104,7 @@ This is the honest state at the time these notes were written. Keep it current.
 | UI-test waits | **Centralised.** `TestWait.until/value/stable` replaced the hand-rolled deadline loops in the three UI suites. |
 | Node tooling refactor | `tools/lib/adb.js` added; `lib/ui.js`, `tv-remote.js`, `capture-promo.js` and `open-fixture.js` use it. `tools/lib/diagnostics.js` + `device-probe.js` added with a device-free self-test. |
 | `manual-testing.bat` entries 20 and 21 | Wired: 20 = TV remote, 21 = device probe. |
-| Commits | Nothing pushed. `26.11.30` work is committed on top of `a7edf66`. Still open: extracting leaf dialogs out of `ReaderApp.kt` and a `DocumentSession` for the `load()` generation counter (deliberately deferred; both are large, low-risk-payoff refactors). |
+| Commits | Nothing pushed. `26.11.30` work is committed on top of `a7edf66`. Still open: extracting the standalone dialogs out of `ReaderApp.kt` and a `DocumentSession` for the `load()` generation counter (deliberately deferred; both are large, low-risk-payoff refactors). |
 
 ---
 

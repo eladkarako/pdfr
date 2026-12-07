@@ -140,6 +140,6 @@ object PageSize {
     fun paperFor(widthPt: Float, heightPt: Float): PaperSize? =
         PaperSize.entries.firstOrNull { paper ->
             kotlin.math.abs(paper.widthPt - widthPt) <= 1f &&
-                kotlin.math.abs(paper.heightPt - heightPt) <= 1f
+                    kotlin.math.abs(paper.heightPt - heightPt) <= 1f
         }
 }

@@ -15,7 +15,6 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.karako.pdfr.data.AppSettings
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -66,7 +65,7 @@ class TvInputInstrumentedTest {
         // Skip on the phone AVD; run on the leanback AVD only.
         assumeTrue(
             "TV input checks need the leanback AVD " +
-                "(tools\\start-emulator.bat pdfr_tv)",
+                    "(tools\\start-emulator.bat pdfr_tv)",
             isTelevision(),
         )
     }

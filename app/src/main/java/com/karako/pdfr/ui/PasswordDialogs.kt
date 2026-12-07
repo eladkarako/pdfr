@@ -30,7 +30,7 @@ import com.karako.pdfr.R
  * The two password dialogs: opening a locked document, and removing the
  * editing restrictions from one that already opened.
  *
- * Both are leaf dialogs owned by [DocumentReader], so they sit in their own
+ * Both are standalone dialogs owned by [DocumentReader], so they sit in their own
  * file instead of adding another 150 lines to ReaderApp.
  */
 
@@ -154,7 +154,9 @@ private fun PasswordField(
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        modifier = Modifier.fillMaxWidth().dpadFocusTraversal(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .dpadFocusTraversal(),
         singleLine = true,
         label = { Text(label) },
         isError = isError,

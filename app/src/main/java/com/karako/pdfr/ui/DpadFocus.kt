@@ -23,7 +23,7 @@ import kotlinx.coroutines.launch
 private fun isTelevision(): Boolean {
     val uiMode = LocalConfiguration.current.uiMode
     return uiMode and Configuration.UI_MODE_TYPE_MASK ==
-        Configuration.UI_MODE_TYPE_TELEVISION
+            Configuration.UI_MODE_TYPE_TELEVISION
 }
 
 /**
