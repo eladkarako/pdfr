@@ -3,6 +3,7 @@ package com.karako.pdfr.ui
 import android.content.res.Configuration
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.onFocusChanged
@@ -14,7 +15,8 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.platform.LocalView
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /** True on a television, where the remote is the only pointer. */
 @Composable
@@ -47,15 +49,20 @@ private fun isTelevision(): Boolean {
 internal fun Modifier.dpadFocusTraversal(): Modifier {
     val focusManager = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
-    val view = LocalView.current
+    val scope = rememberCoroutineScope()
     val television = isTelevision()
 
     val hideImeOnFocus = onFocusChanged { state ->
         if (television && state.isFocused) {
             // Hide once now, then again after the field has requested the IME.
             // The second call wins the race with Compose's own show request.
+            // The scope dies with the field, so a late hide can never drop the
+            // keyboard of whatever the viewer has focused next.
             keyboard?.hide()
-            view.postDelayed({ keyboard?.hide() }, 150)
+            scope.launch {
+                delay(ReaderConfig.IME_HIDE_RETRY_MS)
+                keyboard?.hide()
+            }
         }
     }
 

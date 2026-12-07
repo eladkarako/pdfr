@@ -110,4 +110,14 @@ internal object ReaderConfig {
 
     /** Delay before evicting bitmaps the new layout no longer uses. */
     const val BITMAP_EVICT_DEBOUNCE_MS = 240L
+
+    // -----------------------------------------------------------------------
+    // UI timing (milliseconds)
+    // -----------------------------------------------------------------------
+
+    /** Long enough for finishAndRemoveTask to land, short enough to feel instant. */
+    const val EXIT_PROCESS_DELAY_MS = 250L
+
+    /** Second keyboard hide, to win the race with Compose's own show request. */
+    const val IME_HIDE_RETRY_MS = 150L
 }

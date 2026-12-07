@@ -6,8 +6,6 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
-import android.os.Handler
-import android.os.Looper
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -109,6 +107,8 @@ import com.karako.pdfr.data.PlainText
 import com.karako.pdfr.data.RenderedPage
 import com.karako.pdfr.data.ShareSheet
 import com.karako.pdfr.data.ThemeMode
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -1781,14 +1781,19 @@ private fun Context.findActivity(): Activity? {
  * Removes PDFr's task and then ends the process.
  *
  * [Activity.finishAndRemoveTask] is asynchronous. Killing the process in the
- * same frame can leave a blank task in recents, so the exit is posted after the
- * task removal has had a chance to run. The delay is short enough to feel
+ * same frame can leave a blank task in recents, so the exit is delayed after
+ * the task removal has had a chance to run. The delay is short enough to feel
  * immediate but still guarantees the MuPDF and qpdf threads are stopped even
  * when the launcher would otherwise keep the process cached.
  */
 private fun exitTask(context: Context) {
     context.findActivity()?.finishAndRemoveTask()
-    Handler(Looper.getMainLooper()).postDelayed({ exitProcess(0) }, 250)
+    // Not a composition scope: removing the task disposes it (and cancels the
+    // delay) before the process exit could run. This one outlives the screen.
+    CoroutineScope(Dispatchers.Main.immediate).launch {
+        delay(ReaderConfig.EXIT_PROCESS_DELAY_MS)
+        exitProcess(0)
+    }
 }
 
 internal fun copyToClipboard(
