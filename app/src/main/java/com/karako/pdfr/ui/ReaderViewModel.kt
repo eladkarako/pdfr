@@ -270,13 +270,10 @@ class ReaderViewModel(
         // load(). Starting true makes the text override visible immediately.
         monospace = readerDefaults.monospace
 
-        val name = DocumentStore.displayName(app, uri)
-        val mime = runCatching { app.contentResolver.getType(uri) }.getOrNull()
-            ?.takeIf { it.isNotBlank() && it != DocumentFormats.OCTET_STREAM }
-            ?: DocumentFormats.mimeTypeForName(name.orEmpty())
-            ?: DocumentFormats.OCTET_STREAM
-
-        _state.value = ReaderState.Loading(name)
+        // Show the loading pane at once. The provider name and MIME type are
+        // binder calls, so they are resolved inside the job with the import
+        // instead of on the caller's (main) thread.
+        _state.value = ReaderState.Loading(null)
 
         openJob?.cancel()
         openJob = viewModelScope.launch {
@@ -284,6 +281,17 @@ class ReaderViewModel(
             // first, or it can delete the copy this import is about to open.
             startupCleanup.join()
             try {
+                val (name, mime) = withContext(Dispatchers.IO) {
+                    val displayName = DocumentStore.displayName(app, uri)
+                    val mimeType = runCatching { app.contentResolver.getType(uri) }
+                        .getOrNull()
+                        ?.takeIf { it.isNotBlank() && it != DocumentFormats.OCTET_STREAM }
+                        ?: DocumentFormats.mimeTypeForName(displayName.orEmpty())
+                        ?: DocumentFormats.OCTET_STREAM
+                    displayName to mimeType
+                }
+                _state.value = ReaderState.Loading(name)
+
                 val (file, lastModified) = withContext(Dispatchers.IO) {
                     val modified = DocumentStore.sourceLastModified(app, uri)
                     val created = DocumentStore.sourceCreated(app, uri)
@@ -335,7 +343,9 @@ class ReaderViewModel(
                 password = password,
                 startPage = savedState.get<Int>(ReaderConfig.KEY_PAGE) ?: 0,
                 lastModified = savedState.get<Long>(ReaderConfig.KEY_MTIME)
-                    ?: locked.file.lastModified().takeIf { it > 0L },
+                    ?: withContext(Dispatchers.IO) {
+                        locked.file.lastModified().takeIf { it > 0L }
+                    },
             )
         }
     }
@@ -1128,7 +1138,7 @@ class ReaderViewModel(
                 }
                 val rawFile = raw
                 raw = null
-                withContext(Dispatchers.IO) { rawFile?.delete() }
+                withContext(Dispatchers.IO) { rawFile.delete() }
 
                 ready.lastModified?.takeIf { it > 0L }?.let { modified ->
                     withContext(Dispatchers.IO) { target.setLastModified(modified) }
@@ -1358,7 +1368,7 @@ class ReaderViewModel(
         _busy.value = true
         viewModelScope.launch {
             try {
-                withContext(Dispatchers.IO) {
+                val savedName = withContext(Dispatchers.IO) {
                     val output = app.contentResolver.openOutputStream(target, "wt")
                         ?: throw IOException(
                             localizedString(R.string.error_location_not_writable),
@@ -1367,8 +1377,9 @@ class ReaderViewModel(
                         ready.file.inputStream().use { source -> source.copyTo(sink) }
                     }
                     DocumentStore.applyLastModified(app, target, ready.lastModified)
+                    // Reading the written name back is another provider query.
+                    DocumentStore.displayName(app, target) ?: ready.displayName
                 }
-                val savedName = DocumentStore.displayName(app, target) ?: ready.displayName
                 _messages.tryEmit(localizedString(R.string.saved_as, savedName))
             } catch (e: CancellationException) {
                 throw e
