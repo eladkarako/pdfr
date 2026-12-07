@@ -37,6 +37,9 @@ object MuPdf {
 
     /** Fire-and-forget cleanup that must outlive a cancelled ViewModel scope. */
     fun execute(block: () -> Unit) {
-        scope.launch { runCatching(block) }
+        // Log rather than swallow: a failed close leaves a document open on the
+        // engine thread, and the only other symptom is a missing cache file
+        // much later, in a different code path.
+        scope.launch { runCatching(block).onFailure { Logs.failure("MuPDF task", it) } }
     }
 }

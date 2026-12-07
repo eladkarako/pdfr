@@ -16,6 +16,7 @@ import com.karako.pdfr.data.DocumentPasswordRequiredException
 import com.karako.pdfr.data.DocumentStore
 import com.karako.pdfr.data.DocumentWrongPasswordException
 import com.karako.pdfr.data.ImageMetadata
+import com.karako.pdfr.data.Logs
 import com.karako.pdfr.data.MetadataSidecar
 import com.karako.pdfr.data.MuPdf
 import com.karako.pdfr.data.MuPdfConfig
@@ -36,6 +37,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -139,8 +141,19 @@ class ReaderViewModel(
     private val _ownerPasswordRejected = MutableStateFlow(false)
     val ownerPasswordRejected: StateFlow<Boolean> = _ownerPasswordRejected.asStateFlow()
 
-    /** Short user-facing notices (toast text), produced on the main thread. */
-    private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 4)
+    /**
+     * Short user-facing notices (toast text), produced on the main thread.
+     *
+     * Several operations can finish in the same frame (a conversion, its
+     * success notice and a save failure, for example). Replaying nothing keeps
+     * old toasts from appearing after the screen is recreated, and dropping the
+     * *oldest* keeps the newest, most relevant notice instead of silently
+     * discarding it the way a full buffer used to.
+     */
+    private val _messages = MutableSharedFlow<String>(
+        extraBufferCapacity = 16,
+        onBufferOverflow = BufferOverflow.DROP_OLDEST,
+    )
     val messages: SharedFlow<String> = _messages.asSharedFlow()
 
     private var document: MuPdfDocument? = null
@@ -1176,7 +1189,8 @@ class ReaderViewModel(
                 }
             } catch (e: CancellationException) {
                 throw e
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                Logs.failure("Convert to PDF", e)
                 _messages.tryEmit(localizedString(R.string.convert_failed))
             } finally {
                 withContext(Dispatchers.IO + NonCancellable) {
@@ -1344,7 +1358,8 @@ class ReaderViewModel(
                 )
             } catch (e: CancellationException) {
                 throw e
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                Logs.failure("Apply metadata", e)
                 _messages.tryEmit(localizedString(R.string.metadata_failed))
             } finally {
                 withContext(Dispatchers.IO + NonCancellable) { output?.delete() }
@@ -1383,7 +1398,8 @@ class ReaderViewModel(
                 _messages.tryEmit(localizedString(R.string.saved_as, savedName))
             } catch (e: CancellationException) {
                 throw e
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                Logs.failure("Save as", e)
                 _messages.tryEmit(localizedString(R.string.save_failed))
             } finally {
                 _busy.value = false
@@ -1518,7 +1534,8 @@ class ReaderViewModel(
                 }
             } catch (e: CancellationException) {
                 throw e
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                Logs.failure("Rewrite document", e)
                 _messages.tryEmit(localizedString(R.string.rewrite_failed))
             } finally {
                 withContext(Dispatchers.IO + NonCancellable) { output?.delete() }
@@ -1598,6 +1615,7 @@ class ReaderViewModel(
         AppSettings.wrap(getApplication()).getString(id, *args)
 
     private fun fail(error: Exception) {
+        Logs.failure("Open document", error)
         _selection.value = null
         _state.value = ReaderState.Error(
             error.message?.takeIf { it.isNotBlank() }

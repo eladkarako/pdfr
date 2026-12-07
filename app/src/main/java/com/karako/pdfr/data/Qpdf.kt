@@ -157,6 +157,7 @@ object Qpdf {
             null
         } catch (t: Throwable) {
             temp.delete()
+            Logs.failure(failure, t)
             t.message ?: failure
         }
     }
