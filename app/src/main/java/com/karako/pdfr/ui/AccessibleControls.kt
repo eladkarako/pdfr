@@ -86,8 +86,8 @@ private val ToolbarKeyInset = 6.dp
 internal fun AccessibleIconButton(
     contentDescription: String,
     onClick: () -> Unit,
-    enabled: Boolean = true,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }

@@ -975,7 +975,9 @@ private fun DocumentReader(
 
     val context = LocalContext.current
     val density = LocalDensity.current
-    val densityDpi = context.resources.displayMetrics.densityDpi
+    // Density.density is exactly densityDpi / 160, and unlike DisplayMetrics it
+    // follows the window the reader is actually in.
+    val densityDpi = (density.density * 160f).roundToInt()
     val listState = rememberLazyListState()
     val horizontalScroll = rememberScrollState()
     // Reflowable documents change their text size through the menu; pinch and
