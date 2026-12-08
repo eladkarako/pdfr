@@ -8,8 +8,8 @@
 # MuPDF loads its native library by name and uses reflection for a few helpers.
 -dontwarn com.artifex.mupdf.fitz.**
 
-# qpdf's JNI symbol is bound by the class and method name
-# (Java_com_karako_pdfr_data_Qpdf_nativeLinearize), so keep both.
+# qpdf's JNI symbols are bound by the class and method name
+# (Java_com_karako_pdfr_data_Qpdf_nativeNormalize), so keep both.
 -keepclasseswithmembernames class com.karako.pdfr.data.Qpdf {
     native <methods>;
 }

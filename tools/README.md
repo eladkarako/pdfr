@@ -197,6 +197,34 @@ tools\stop-emulator.bat
 
 ## Build and install
 
+### Brand, package and JNI symbol audit
+
+The app was renamed to **PDFr** / `com.karako.pdfr`; treat the old name as
+forbidden in anything that ships. After a rename, or before a release, check
+every layer, not only the Kotlin sources:
+
+```bat
+:: text: code, resources, Gradle, scripts, READMEs
+rg -i "<old-name>" -g "!build/**" -g "!.git/**"
+
+:: binaries: JNI entry points must name the current package
+"%ANDROID_SDK_ROOT%\ndk\...\llvm-readelf" -s app\src\main\jniLibs\*\libqpdfjni.so ^
+  | findstr /i "Java_com_karako_pdfr_ <old-name>"
+
+:: the packaged app
+"%ANDROID_SDK_ROOT%\build-tools\<version>\aapt2" dump badging ^
+  build\app\outputs\apk\debug\app-x86_64-debug.apk ^
+  | findstr /i "package label <old-name>"
+```
+
+- `libqpdf` itself contains the standard PDF term for a page-tree node in its
+  error messages. That is terminology, not the old brand; do not patch the
+  vendored static library for it.
+- A stale `.so` is the usual leftover: rebuild `libqpdfjni.so` for every ABI and
+  confirm the exported symbols are `Java_com_karako_pdfr_data_Qpdf_*`.
+- `app/build/`, `.gradle/` and `build/` are generated. Delete them
+  (`tools\__clean_hard.cmd`) when a search only matches an old build output.
+
 ### `install-debug.bat [abi]`
 
 Builds and installs the debug APK that the scripts drive.
