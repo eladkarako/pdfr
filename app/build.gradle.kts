@@ -219,6 +219,24 @@ android {
         }
     }
 
+    bundle {
+        language {
+            // The settings screen switches languages at runtime with a wrapped
+            // context. A bundle that split by language would leave the chosen
+            // language out of the installed APK, so every locale ships whole.
+            enableSplit = false
+        }
+    }
+
+    lint {
+        // TranslationResourcesTest already fails the build when a full
+        // translation misses a base string, and it knows that en-GB, fr-CA and
+        // es-419 are deliberate partial overlays. Lint cannot tell the
+        // difference: the single British string makes it report every base
+        // string as missing in "en".
+        disable += "MissingTranslation"
+    }
+
     signingConfigs {
         if (keystore_config != null) {
             println("[SIGNING] Creating release signing config with keystore credentials")
