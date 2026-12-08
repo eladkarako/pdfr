@@ -191,6 +191,9 @@ val keystore_config = load_keystore_config()
 android {
     namespace = "com.karako.pdfr"
     compileSdk = 37
+    // Compose 1.13 and its AndroidX siblings require the 37.1 platform or
+    // newer; 37.2 is the newest minor installed with the SDK.
+    compileSdkMinor = 2
 
     defaultConfig {
         applicationId = "com.karako.pdfr"
@@ -451,11 +454,11 @@ dependencies {
     implementation("androidx.compose.ui:ui")                                    // Jetpack Compose UI framework
     implementation("androidx.core:core-ktx:1.19.1")                             // AndroidX core libraries + Kotlin essentials
     implementation("androidx.exifinterface:exifinterface:1.4.2")                // EXIF/XMP metadata for JPEG, PNG, WebP and HEIF
-    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.0")        // Lifecycle support
-    implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.11.0")          // Lifecycle support
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.1")        // Lifecycle support
+    implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.11.1")          // Lifecycle support
     implementation("com.artifex.mupdf:fitz:1.28.5")                             // MuPDF engine for PDF, EPUB, XPS, CBZ and text selection
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")   // Kotlin Coroutines for async work.
-    implementation(platform("androidx.compose:compose-bom:2026.09.00"))         // Jetpack Compose framework
+    implementation(platform("androidx.compose:compose-bom:2026.12.00"))         // Jetpack Compose framework
 
     // Pure JVM tests for parsing and small data classes.
     testImplementation("junit:junit:4.13.2")
