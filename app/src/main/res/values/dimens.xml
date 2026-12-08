@@ -25,4 +25,20 @@
 
     <!-- Padding around the plain-text reader page. -->
     <dimen name="plain_text_padding">10dp</dimen>
+
+    <!-- Page bar: one thin row under the main toolbar. The button is larger
+         than its glyph, while the number field stays compact enough that the
+         whole bar fits a narrow phone in landscape. -->
+    <dimen name="page_toolbar_height">36dp</dimen>
+    <dimen name="page_toolbar_button_size">36dp</dimen>
+    <dimen name="page_toolbar_button_gap">6dp</dimen>
+    <dimen name="page_toolbar_field_height">28dp</dimen>
+    <dimen name="page_toolbar_field_min_width">88dp</dimen>
+    <dimen name="page_toolbar_number_width">48dp</dimen>
+    <dimen name="page_toolbar_total_width">32dp</dimen>
+    <dimen name="page_toolbar_jump_size">22dp</dimen>
+    <dimen name="page_toolbar_glyph_size">16dp</dimen>
+
+    <!-- Settings rows share one icon column, so their labels line up. -->
+    <dimen name="settings_icon_size">24dp</dimen>
 </resources>

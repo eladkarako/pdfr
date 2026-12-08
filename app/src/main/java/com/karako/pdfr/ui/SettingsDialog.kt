@@ -163,7 +163,7 @@ private fun LanguageCombo(
                 painter = painterResource(R.drawable.ic_arrow_drop_down),
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(24.dp),
+                modifier = Modifier.size(dimensionResource(R.dimen.settings_icon_size)),
             )
         }
 
@@ -187,7 +187,7 @@ private fun LanguageCombo(
                         leadingIcon = {
                             // A fixed slot for every row keeps the caption columns
                             // aligned whether or not this row is the current one.
-                            Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
+                            Box(Modifier.size(dimensionResource(R.dimen.settings_icon_size)), contentAlignment = Alignment.Center) {
                                 if (language.tag == selected.tag) {
                                     Icon(
                                         painter = painterResource(R.drawable.ic_check),
@@ -227,7 +227,7 @@ private fun DirectionCombo(
                 painter = painterResource(R.drawable.ic_arrow_drop_down),
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(24.dp),
+                modifier = Modifier.size(dimensionResource(R.dimen.settings_icon_size)),
             )
         }
 
@@ -244,7 +244,7 @@ private fun DirectionCombo(
                         if (direction != selected) onSelect(direction)
                     },
                     leadingIcon = {
-                        Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(dimensionResource(R.dimen.settings_icon_size)), contentAlignment = Alignment.Center) {
                             if (direction == selected) {
                                 Icon(
                                     painter = painterResource(R.drawable.ic_check),

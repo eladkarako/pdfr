@@ -42,6 +42,7 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -133,12 +134,14 @@ internal fun PageToolbar(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(36.dp),
+                        .height(dimensionResource(R.dimen.page_toolbar_height)),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(
+                            dimensionResource(R.dimen.page_toolbar_button_gap),
+                        ),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         PageButton(
@@ -162,7 +165,9 @@ internal fun PageToolbar(
                     PageNumberBox(controller = controller, enabled = enabled)
 
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(
+                            dimensionResource(R.dimen.page_toolbar_button_gap),
+                        ),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         PageButton(
@@ -213,7 +218,7 @@ private fun PageButton(
             // A 36 dp touch target with a 28 dp cap: close to the glyph size
             // instead of a large square around a two-character label. Clicking
             // runs on release, so the key stays visibly pressed while held.
-            .size(36.dp)
+            .size(dimensionResource(R.dimen.page_toolbar_button_size))
             .semantics(mergeDescendants = true) {}
             .clickable(
                 interactionSource = interaction,
@@ -268,8 +273,8 @@ private fun PageNumberBox(controller: PageController, enabled: Boolean) {
 
     Row(
         modifier = Modifier
-            .height(28.dp)
-            .widthIn(min = 88.dp)
+            .height(dimensionResource(R.dimen.page_toolbar_field_height))
+            .widthIn(min = dimensionResource(R.dimen.page_toolbar_field_min_width))
             .classicField(enabled = enabled)
             .padding(horizontal = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -285,7 +290,7 @@ private fun PageNumberBox(controller: PageController, enabled: Boolean) {
                 }
             },
             modifier = Modifier
-                .width(48.dp)
+                .width(dimensionResource(R.dimen.page_toolbar_number_width))
                 .dpadFocusTraversal()
                 .onFocusChanged { state ->
                     if (state.isFocused) {
@@ -339,7 +344,9 @@ private fun PageNumberBox(controller: PageController, enabled: Boolean) {
         // inside a minimum width, so one- and two-digit counts do not move the
         // jump button or the slash around.
         Box(
-            modifier = Modifier.widthIn(min = 32.dp),
+            modifier = Modifier.widthIn(
+                min = dimensionResource(R.dimen.page_toolbar_total_width),
+            ),
             contentAlignment = Alignment.Center,
         ) {
             Text(
@@ -370,7 +377,7 @@ private fun PageJumpButton(enabled: Boolean, onClick: () -> Unit) {
 
     Box(
         modifier = Modifier
-            .size(22.dp)
+            .size(dimensionResource(R.dimen.page_toolbar_jump_size))
             .clickable(
                 interactionSource = interaction,
                 indication = null,
@@ -397,7 +404,9 @@ private fun PageJumpButton(enabled: Boolean, onClick: () -> Unit) {
             } else {
                 MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
             },
-            modifier = Modifier.size(16.dp),
+            modifier = Modifier.size(
+                dimensionResource(R.dimen.page_toolbar_glyph_size),
+            ),
         )
     }
 }

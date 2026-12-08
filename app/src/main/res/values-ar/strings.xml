@@ -83,6 +83,7 @@
     <string name="metadata_rating">التقييم</string>
     <string name="metadata_icc_profile">ملف ICC</string>
     <string name="metadata_icc_profile_size">ملف ICC (%1$d بايت)</string>
+    <string name="metadata_source_suffix">(%1$s)</string>
     <string name="file_created">تاريخ إنشاء الملف</string>
     <string name="file_modified">تاريخ تعديل الملف</string>
     <string name="file_extension">الامتداد</string>

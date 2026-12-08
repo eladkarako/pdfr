@@ -79,6 +79,7 @@
     <string name="metadata_rating">评分</string>
     <string name="metadata_icc_profile">ICC 配置文件</string>
     <string name="metadata_icc_profile_size">ICC 配置文件（%1$d 字节）</string>
+    <string name="metadata_source_suffix">(%1$s)</string>
     <string name="file_created">文件创建时间</string>
     <string name="file_modified">文件修改时间</string>
     <string name="file_extension">扩展名</string>

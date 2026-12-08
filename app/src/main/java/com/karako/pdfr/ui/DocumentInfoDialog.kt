@@ -337,22 +337,28 @@ private fun metadataLabel(key: String): String = when (key) {
     MetadataKeys.ICC_PREFIX + "profile" -> stringResource(R.string.metadata_icc_profile)
     else -> when {
         key.startsWith(MetadataKeys.INFO_PREFIX) ->
-            key.removePrefix(MetadataKeys.INFO_PREFIX) + " (Info)"
+            key.removePrefix(MetadataKeys.INFO_PREFIX) +
+                    " " + stringResource(R.string.metadata_source_suffix, "Info")
 
         key.startsWith(MetadataKeys.XMP_PREFIX) ->
-            key.removePrefix(MetadataKeys.XMP_PREFIX) + " (XMP)"
+            key.removePrefix(MetadataKeys.XMP_PREFIX) +
+                    " " + stringResource(R.string.metadata_source_suffix, "XMP")
 
         key.startsWith(MetadataKeys.EXIF_PREFIX) ->
-            key.removePrefix(MetadataKeys.EXIF_PREFIX) + " (EXIF)"
+            key.removePrefix(MetadataKeys.EXIF_PREFIX) +
+                    " " + stringResource(R.string.metadata_source_suffix, "EXIF")
 
         key.startsWith(MetadataKeys.PNG_PREFIX) ->
-            key.removePrefix(MetadataKeys.PNG_PREFIX) + " (PNG)"
+            key.removePrefix(MetadataKeys.PNG_PREFIX) +
+                    " " + stringResource(R.string.metadata_source_suffix, "PNG")
 
         key.startsWith(MetadataKeys.IPTC_PREFIX) ->
-            key.removePrefix(MetadataKeys.IPTC_PREFIX) + " (IPTC)"
+            key.removePrefix(MetadataKeys.IPTC_PREFIX) +
+                    " " + stringResource(R.string.metadata_source_suffix, "IPTC")
 
         key.startsWith(MetadataKeys.ICC_PREFIX) ->
-            key.removePrefix(MetadataKeys.ICC_PREFIX) + " (ICC)"
+            key.removePrefix(MetadataKeys.ICC_PREFIX) +
+                    " " + stringResource(R.string.metadata_source_suffix, "ICC")
 
         key.startsWith(MetadataKeys.GENERIC_PREFIX) ->
             key.removePrefix(MetadataKeys.GENERIC_PREFIX)

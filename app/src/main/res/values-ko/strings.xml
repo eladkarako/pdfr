@@ -79,6 +79,7 @@
     <string name="metadata_rating">평가</string>
     <string name="metadata_icc_profile">ICC 프로필</string>
     <string name="metadata_icc_profile_size">ICC 프로필(%1$d바이트)</string>
+    <string name="metadata_source_suffix">(%1$s)</string>
     <string name="file_created">파일 만든 날짜</string>
     <string name="file_modified">파일 수정한 날짜</string>
     <string name="file_extension">확장자</string>

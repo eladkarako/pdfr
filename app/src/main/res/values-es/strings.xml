@@ -79,6 +79,7 @@
     <string name="metadata_rating">Valoración</string>
     <string name="metadata_icc_profile">Perfil ICC</string>
     <string name="metadata_icc_profile_size">Perfil ICC (%1$d bytes)</string>
+    <string name="metadata_source_suffix">(%1$s)</string>
     <string name="file_created">Archivo creado</string>
     <string name="file_modified">Archivo modificado</string>
     <string name="file_extension">Extensión</string>

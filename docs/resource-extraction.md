@@ -63,15 +63,34 @@ pages are always white; the comment in `colors.xml` records that reasoning. The
 classic bevel greys are the Windows 98 palette: the dark theme derives its
 steps from the surface, so only the light theme reads these three.
 
+The two in-app dark palettes (Grey dark and AMOLED) also live in `colors.xml`,
+prefixed `theme_dark_*` and `theme_amoled_*`. They deliberately do not use
+`values-night`: the user picks System, Light, Dark or AMOLED in Settings, so the
+system night flag only selects the palette for the System mode. `Theme.kt` keeps
+the mapping from those colours to the Material slots and no longer contains any
+`Color(0xFF...)` literal.
+
 ## Dimensions — `res/values/dimens.xml`
 
 | Resource | Value | Read by |
 | --- | --- | --- |
 | `language_menu_width` | `280dp` | `SettingsDialog.LanguageCombo` |
+| `page_toolbar_height` | `36dp` | `PageToolbar` |
+| `page_toolbar_button_size` | `36dp` | `PageToolbar.PageButton` |
+| `page_toolbar_button_gap` | `6dp` | `PageToolbar` button rows |
+| `page_toolbar_field_height` | `28dp` | `PageToolbar.PageNumberBox` |
+| `page_toolbar_field_min_width` | `88dp` | `PageToolbar.PageNumberBox` |
+| `page_toolbar_number_width` | `48dp` | `PageToolbar.PageNumberBox` |
+| `page_toolbar_total_width` | `32dp` | `PageToolbar.PageNumberBox` |
+| `page_toolbar_jump_size` | `22dp` | `PageToolbar.PageJumpButton` |
+| `page_toolbar_glyph_size` | `16dp` | check glyph inside the jump button |
+| `settings_icon_size` | `24dp` | `SettingsDialog` combo arrows and check slots |
 
-The fixed width is what makes the three caption columns line up across every
-dropdown entry: the popup is wider than the trigger, so the weighted columns
-resolve against the same width for all rows.
+The page bar sizes are interdependent: the 36 dp row, 28 dp field and 22 dp jump
+button keep the bar thin enough for a phone in landscape, while the 48 dp number
+field and 32 dp total slot stop a page change from shifting the controls beside
+them. Keeping them together makes that balance visible instead of scattering it
+through the composable.
 
 Existing dimensions (`info_dialog_min_height`, `info_label_width`,
 `dialog_max_height`, `empty_state_icon_size`, `selection_outline_width`,
@@ -82,6 +101,7 @@ Existing dimensions (`info_dialog_min_height`, `info_label_width`,
 | Resource | Old value | Read by |
 | --- | --- | --- |
 | `metadata_icc_profile_size` | `"ICC profile (${it.sizeBytes} bytes)"` | `ImageMetadata.read(..., iccProfileLabel)` |
+| `metadata_source_suffix` | `" (Info)"`, `" (XMP)"`, … assembled in `DocumentInfoDialog` | `DocumentInfoDialog.metadataLabel` |
 | `language_system` | `"System default"` (new label) | `AppSettings.languages` / `SettingsDialog` |
 | `settings_page_direction` | `"Page bar direction"` (new label) | `SettingsDialog` |
 | `page_direction_language` | `"By language"` (new label) | `SettingsDialog` |

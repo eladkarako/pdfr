@@ -79,6 +79,7 @@
     <string name="metadata_rating">評価</string>
     <string name="metadata_icc_profile">ICCプロファイル</string>
     <string name="metadata_icc_profile_size">ICCプロファイル (%1$d バイト)</string>
+    <string name="metadata_source_suffix">(%1$s)</string>
     <string name="file_created">ファイル作成日時</string>
     <string name="file_modified">ファイル更新日時</string>
     <string name="file_extension">拡張子</string>

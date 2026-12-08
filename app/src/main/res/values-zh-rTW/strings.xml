@@ -79,6 +79,7 @@
     <string name="metadata_rating">評分</string>
     <string name="metadata_icc_profile">ICC 設定檔</string>
     <string name="metadata_icc_profile_size">ICC 設定檔（%1$d 位元組）</string>
+    <string name="metadata_source_suffix">(%1$s)</string>
     <string name="file_created">檔案建立時間</string>
     <string name="file_modified">檔案修改時間</string>
     <string name="file_extension">副檔名</string>

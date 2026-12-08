@@ -79,6 +79,9 @@
     <string name="metadata_rating">Rating</string>
     <string name="metadata_icc_profile">ICC profile</string>
     <string name="metadata_icc_profile_size">ICC profile (%1$d bytes)</string>
+    <!-- Suffix after a raw key whose source is not a known label, e.g.
+         "CustomField (XMP)". The source name itself stays untranslated. -->
+    <string name="metadata_source_suffix">(%1$s)</string>
     <string name="file_created">File created</string>
     <string name="file_modified">File modified</string>
     <string name="file_extension">Extension</string>

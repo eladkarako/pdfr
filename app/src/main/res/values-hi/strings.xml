@@ -79,6 +79,7 @@
     <string name="metadata_rating">रेटिंग</string>
     <string name="metadata_icc_profile">ICC प्रोफ़ाइल</string>
     <string name="metadata_icc_profile_size">ICC प्रोफ़ाइल (%1$d बाइट)</string>
+    <string name="metadata_source_suffix">(%1$s)</string>
     <string name="file_created">फ़ाइल बनाई गई</string>
     <string name="file_modified">फ़ाइल संशोधित</string>
     <string name="file_extension">एक्सटेंशन</string>

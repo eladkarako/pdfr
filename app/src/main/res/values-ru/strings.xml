@@ -81,6 +81,7 @@
     <string name="metadata_rating">Рейтинг</string>
     <string name="metadata_icc_profile">Профиль ICC</string>
     <string name="metadata_icc_profile_size">Профиль ICC (%1$d байт)</string>
+    <string name="metadata_source_suffix">(%1$s)</string>
     <string name="file_created">Файл создан</string>
     <string name="file_modified">Файл изменён</string>
     <string name="file_extension">Расширение</string>
