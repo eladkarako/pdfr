@@ -628,7 +628,19 @@ class ReaderViewModel(
         // Kept outside the dispatcher block so a cancellation that lands after
         // the native open can still close the document it produced.
         var prepared: PreparedDocument? = null
+        // Disk work for the open: the file facts the info sheet prints and the
+        // alias copy MuPDF may need for a suffix it does not know. Both are
+        // plain IO, so they run before the serialized engine thread is taken;
+        // otherwise a large file would be copied or scanned while every queued
+        // render waits.
+        var preparedCopy: File? = null
         return try {
+            val (facts, copy) = withContext(Dispatchers.IO) {
+                MuPdfDocument.readFileFacts(file, iccProfileLabel) to
+                        MuPdfDocument.prepareCopy(file, mimeType)
+            }
+            preparedCopy = copy
+
             withContext(MuPdf.dispatcher) {
                 val doc = MuPdfDocument.open(
                     file = file,
@@ -636,6 +648,7 @@ class ReaderViewModel(
                     password = password,
                     mimeType = mimeType,
                     iccProfileLabel = iccProfileLabel,
+                    preparedCopy = copy,
                 )
                 try {
                     var appliedLayout: LayoutSpec? = null
@@ -646,7 +659,7 @@ class ReaderViewModel(
                             appliedLayout = spec
                         }
                     }
-                    val documentInfo = DocumentMetadataDraft.applySidecar(doc.info(), sidecar)
+                    val documentInfo = DocumentMetadataDraft.applySidecar(doc.info(facts), sidecar)
                     if (documentInfo.pageCount <= 0) {
                         throw IOException(
                             localizedString(R.string.error_no_pages),
@@ -690,6 +703,11 @@ class ReaderViewModel(
             // would otherwise leave the document without an owner.
             withContext(NonCancellable + MuPdf.dispatcher) {
                 prepared?.let { runCatching { it.document.close() } }
+            }
+            // The document owns the alias copy once open returns; if the open
+            // never ran, nothing else would remove it.
+            withContext(NonCancellable + Dispatchers.IO) {
+                runCatching { preparedCopy?.delete() }
             }
             throw t
         }
@@ -994,12 +1012,17 @@ class ReaderViewModel(
         layoutJob = viewModelScope.launch {
             delay(ReaderConfig.REFLOW_DEBOUNCE_MS)
 
-            // Read the sidecar before taking the MuPDF thread. The native
-            // dispatcher is serialized, so a disk read inside it would stall
-            // every queued render; doing it first also keeps the block below
-            // free of suspension points that could let another task close the
-            // document half-way through.
-            val sidecar = withContext(Dispatchers.IO) { MetadataSidecar.read(doc.file) }
+            // Read the sidecar and the file facts before taking the MuPDF
+            // thread. The native dispatcher is serialized, so a disk read
+            // inside it would stall every queued render; doing it first also
+            // keeps the block below free of suspension points that could let
+            // another task close the document half-way through.
+            val disk = withContext(Dispatchers.IO) {
+                MetadataSidecar.read(doc.file) to
+                        MuPdfDocument.readFileFacts(doc.file, iccProfileLabel)
+            }
+            val sidecar = disk.first
+            val facts = disk.second
             val result = withContext(MuPdf.dispatcher) {
                 val mark = doc.makeBookmark(currentPage)
                 doc.applyReaderStyle(monospace)
@@ -1012,7 +1035,7 @@ class ReaderViewModel(
                 LayoutResult(
                     page = page,
                     pageCount = doc.countPages(),
-                    info = DocumentMetadataDraft.applySidecar(doc.info(), sidecar),
+                    info = DocumentMetadataDraft.applySidecar(doc.info(facts), sidecar),
                 )
             } ?: return@launch
 

@@ -56,6 +56,29 @@ data class TextSelection(
 )
 
 /**
+ * The parts of [DocumentInfo] that come from the file system instead of
+ * MuPDF: size, timestamps and embedded image metadata.
+ *
+ * Reading them is plain disk IO, and for an image the EXIF, IPTC, PNG text and
+ * ICC blocks can be several megabytes. [MuPdfDocument.info] is called on the
+ * serialized engine thread, so a caller that is about to take that thread
+ * prepares these facts on `Dispatchers.IO` with
+ * [MuPdfDocument.readFileFacts] first.
+ */
+class FileFacts(
+    val sizeBytes: Long,
+    val modified: Long?,
+    val created: Long?,
+    /**
+     * Embedded image fields, or null when the caller did not read them. Null
+     * is not the same as empty: [MuPdfDocument.info] then reads them inline,
+     * which it only has to do for an image whose bytes are recognised by
+     * MuPDF but whose file name does not announce an image.
+     */
+    val imageFields: List<MetadataField>? = null,
+)
+
+/**
  * A single open MuPDF document.
  *
  * Every method must be called on PDFr's dedicated MuPDF thread (see [MuPdf]).
@@ -712,7 +735,7 @@ class MuPdfDocument private constructor(
         return copy.toString()
     }
 
-    fun info(): DocumentInfo = synchronized(this) {
+    fun info(facts: FileFacts? = null): DocumentInfo = synchronized(this) {
         val format = meta(Document.META_FORMAT)
         // MuPDF reports "none" as the encryption method for unencrypted files.
         val encryption = meta(Document.META_ENCRYPTION)
@@ -722,11 +745,18 @@ class MuPdfDocument private constructor(
         val pdfMetadata = if (kind == DocumentFormats.PDF_KIND) PdfMetadata.read(document) else null
         val isImage = kind != DocumentFormats.PDF_KIND &&
                 (DocumentFormats.isImageName(file.name) || DocumentFormats.isImageKind(kind))
-        val imageFields = if (isImage) ImageMetadata.read(file, iccProfileLabel) else emptyList()
+        // Prefer the fields the caller read on Dispatchers.IO. The inline read
+        // is only the fallback for a caller that did not prepare facts, or for
+        // an extensionless image the file name could not predict.
+        val imageFields = when {
+            facts?.imageFields != null -> facts.imageFields
+            isImage -> ImageMetadata.read(file, iccProfileLabel)
+            else -> emptyList()
+        }
 
         DocumentInfo(
             fileName = displayName,
-            sizeBytes = file.length(),
+            sizeBytes = facts?.sizeBytes ?: file.length(),
             pageCount = pageCount,
             kind = kind,
             format = format,
@@ -740,8 +770,8 @@ class MuPdfDocument private constructor(
             producer = meta(Document.META_INFO_PRODUCER),
             created = DocumentDates.normalise(meta(Document.META_INFO_CREATIONDATE)),
             modified = DocumentDates.normalise(meta(Document.META_INFO_MODIFICATIONDATE)),
-            fileModified = file.lastModified().takeIf { it > 0L },
-            fileCreated = FileTimes.created(file),
+            fileModified = facts?.modified ?: file.lastModified().takeIf { it > 0L },
+            fileCreated = facts?.created ?: FileTimes.created(file),
             pdfInfo = pdfMetadata?.info ?: emptyMap(),
             pdfXmp = pdfMetadata?.xmp ?: emptyMap(),
             extraFields = imageFields,
@@ -948,6 +978,26 @@ class MuPdfDocument private constructor(
         }
 
         /**
+         * Reads the file-system half of [DocumentInfo] — size, timestamps and,
+         * for an image name, the embedded metadata — so a caller can do it on
+         * `Dispatchers.IO` instead of the serialized engine thread and pass the
+         * result to [info].
+         */
+        fun readFileFacts(
+            file: File,
+            iccProfileLabel: (Int) -> String = { "ICC profile ($it bytes)" },
+        ): FileFacts = FileFacts(
+            sizeBytes = file.length(),
+            modified = file.lastModified().takeIf { it > 0L },
+            created = FileTimes.created(file),
+            imageFields = if (DocumentFormats.isImageName(file.name)) {
+                ImageMetadata.read(file, iccProfileLabel)
+            } else {
+                null
+            },
+        )
+
+        /**
          * Copies [file] next to itself with the canonical [suffix]. The copy is
          * byte-for-byte identical: no byte-order mark is added, so the bytes
          * MuPDF reads match the source file exactly.
@@ -964,9 +1014,34 @@ class MuPdfDocument private constructor(
         }
 
         /**
+         * Returns the alias copy MuPDF needs for [file], or null when the file's
+         * own extension is already understood.
+         *
+         * Copying a file is disk work, so a caller can run this on
+         * `Dispatchers.IO` before taking the serialized engine thread and pass
+         * the result to [open]. The caller owns the copy until [open] takes it
+         * over; delete it if the open never happens.
+         */
+        fun prepareCopy(file: File, mimeType: String? = null): File? {
+            val knownMime = DocumentFormats.mimeTypeForName(file.name)
+            val mimeSuffix = if (knownMime == null) {
+                DocumentFormats.muPdfSuffixForMime(mimeType)
+            } else {
+                null
+            }
+            val alias = DocumentFormats.muPdfAliasForName(file.name) ?: mimeSuffix
+            return alias?.let { copyWithSuffix(file, it) }
+        }
+
+        /**
          * Opens [file] with MuPDF. If the document needs a password, [password]
          * must be the user's password; otherwise the appropriate typed
          * exception is thrown.
+         *
+         * [preparedCopy] is the result of [prepareCopy] when the caller already
+         * made the alias copy on a background thread; [open] takes ownership of
+         * it. Leaving it null copies inline, which is only appropriate when the
+         * disk work is acceptable on the calling thread.
          */
         fun open(
             file: File,
@@ -974,6 +1049,7 @@ class MuPdfDocument private constructor(
             password: String?,
             mimeType: String? = null,
             iccProfileLabel: (Int) -> String = { "ICC profile ($it bytes)" },
+            preparedCopy: File? = null,
         ): MuPdfDocument {
             // Touching Context first makes the native library load once, before
             // any document object is created.
@@ -987,13 +1063,7 @@ class MuPdfDocument private constructor(
             // files a temporary copy with the canonical suffix. When the name
             // has no useful extension, a provider MIME type can supply one.
             val knownMime = DocumentFormats.mimeTypeForName(file.name)
-            val mimeSuffix = if (knownMime == null) {
-                DocumentFormats.muPdfSuffixForMime(mimeType)
-            } else {
-                null
-            }
-            val alias = DocumentFormats.muPdfAliasForName(file.name) ?: mimeSuffix
-            var temporaryFile = alias?.let { copyWithSuffix(file, it) }
+            var temporaryFile = preparedCopy ?: prepareCopy(file, mimeType)
 
             val document = try {
                 Document.openDocument((temporaryFile ?: file).absolutePath)
