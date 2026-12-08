@@ -22,4 +22,64 @@
     <color name="classic_face">#FFC0C0C0</color>
     <color name="classic_light">#FFDFDFDF</color>
     <color name="classic_shadow">#FF808080</color>
+
+    <!--
+        The two in-app dark palettes. They are ordinary colours rather than
+        values-night overrides because the user picks "Dark" or "AMOLED" in
+        Settings; the system night flag only decides the "System" mode.
+    -->
+
+    <!-- Grey dark: easier on the eyes than pure black. -->
+    <color name="theme_dark_primary">#FF9ECAFF</color>
+    <color name="theme_dark_on_primary">#FF003258</color>
+    <color name="theme_dark_primary_container">#FF00497D</color>
+    <color name="theme_dark_on_primary_container">#FFD1E4FF</color>
+    <color name="theme_dark_secondary">#FFBBC7DB</color>
+    <color name="theme_dark_on_secondary">#FF253140</color>
+    <color name="theme_dark_secondary_container">#FF3B4858</color>
+    <color name="theme_dark_on_secondary_container">#FFD7E3F7</color>
+    <color name="theme_dark_tertiary">#FFD6BEE4</color>
+    <color name="theme_dark_on_tertiary">#FF3B2948</color>
+    <color name="theme_dark_tertiary_container">#FF523F5F</color>
+    <color name="theme_dark_on_tertiary_container">#FFF2DAFF</color>
+    <color name="theme_dark_background">#FF121212</color>
+    <color name="theme_dark_on_background">#FFE4E2E6</color>
+    <color name="theme_dark_surface">#FF1B1B1F</color>
+    <color name="theme_dark_on_surface">#FFE4E2E6</color>
+    <color name="theme_dark_surface_variant">#FF2B2B31</color>
+    <color name="theme_dark_on_surface_variant">#FFC5C6D0</color>
+    <color name="theme_dark_outline">#FF8F9099</color>
+    <color name="theme_dark_outline_variant">#FF45464F</color>
+    <color name="theme_dark_surface_container_lowest">#FF0D0D10</color>
+    <color name="theme_dark_surface_container_low">#FF17171B</color>
+    <color name="theme_dark_surface_container">#FF1B1B1F</color>
+    <color name="theme_dark_surface_container_high">#FF252529</color>
+    <color name="theme_dark_surface_container_highest">#FF303035</color>
+
+    <!-- AMOLED: black surfaces so unlit pixels cost no power. -->
+    <color name="theme_amoled_primary">#FF9ECAFF</color>
+    <color name="theme_amoled_on_primary">#FF003258</color>
+    <color name="theme_amoled_primary_container">#FF00497D</color>
+    <color name="theme_amoled_on_primary_container">#FFD1E4FF</color>
+    <color name="theme_amoled_secondary">#FFBBC7DB</color>
+    <color name="theme_amoled_on_secondary">#FF253140</color>
+    <color name="theme_amoled_secondary_container">#FF202A36</color>
+    <color name="theme_amoled_on_secondary_container">#FFD7E3F7</color>
+    <color name="theme_amoled_tertiary">#FFD6BEE4</color>
+    <color name="theme_amoled_on_tertiary">#FF3B2948</color>
+    <color name="theme_amoled_tertiary_container">#FF2E2236</color>
+    <color name="theme_amoled_on_tertiary_container">#FFF2DAFF</color>
+    <color name="theme_amoled_background">#FF000000</color>
+    <color name="theme_amoled_on_background">#FFECECEC</color>
+    <color name="theme_amoled_surface">#FF000000</color>
+    <color name="theme_amoled_on_surface">#FFF2F2F2</color>
+    <color name="theme_amoled_surface_variant">#FF141414</color>
+    <color name="theme_amoled_on_surface_variant">#FFC2C2C2</color>
+    <color name="theme_amoled_outline">#FF7C7C7C</color>
+    <color name="theme_amoled_outline_variant">#FF2A2A2A</color>
+    <color name="theme_amoled_surface_container_lowest">#FF000000</color>
+    <color name="theme_amoled_surface_container_low">#FF0A0A0A</color>
+    <color name="theme_amoled_surface_container">#FF0F0F0F</color>
+    <color name="theme_amoled_surface_container_high">#FF141414</color>
+    <color name="theme_amoled_surface_container_highest">#FF1A1A1A</color>
 </resources>
