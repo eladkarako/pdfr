@@ -3,6 +3,7 @@ package com.karako.pdfr.data
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.util.LruCache
+import androidx.core.graphics.createBitmap
 import com.artifex.mupdf.fitz.Context
 import com.artifex.mupdf.fitz.Device
 import com.artifex.mupdf.fitz.Document
@@ -631,7 +632,7 @@ class MuPdfDocument private constructor(
         val page = runCatching { document.loadPage(index) }.getOrNull() ?: return null
         var bitmap: Bitmap? = null
         try {
-            bitmap = Bitmap.createBitmap(bitmapWidth, bitmapHeight, Bitmap.Config.ARGB_8888)
+            bitmap = createBitmap(bitmapWidth, bitmapHeight, Bitmap.Config.ARGB_8888)
             bitmap.eraseColor(background)
 
             val device = AndroidDrawDevice(bitmap, ibox.x0, ibox.y0)

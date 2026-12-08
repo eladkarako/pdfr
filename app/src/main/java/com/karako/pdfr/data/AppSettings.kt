@@ -3,6 +3,7 @@ package com.karako.pdfr.data
 import android.content.Context
 import android.content.SharedPreferences
 import android.content.res.Configuration
+import androidx.core.content.edit
 import com.karako.pdfr.R
 import java.util.Locale
 
@@ -131,7 +132,7 @@ object AppSettings {
         ThemeMode.parse(preferences(context).getString(KEY_THEME, ThemeMode.SYSTEM.name))
 
     fun setThemeMode(context: Context, mode: ThemeMode) {
-        preferences(context).edit().putString(KEY_THEME, mode.name).apply()
+        preferences(context).edit { putString(KEY_THEME, mode.name) }
     }
 
     fun languageTag(context: Context): String {
@@ -141,7 +142,7 @@ object AppSettings {
 
     fun setLanguageTag(context: Context, tag: String) {
         val safe = if (languages(context).any { it.tag == tag }) tag else SYSTEM_LANGUAGE
-        preferences(context).edit().putString(KEY_LANGUAGE, safe).apply()
+        preferences(context).edit { putString(KEY_LANGUAGE, safe) }
     }
 
     fun pageDirection(context: Context): PageDirection =
@@ -153,7 +154,7 @@ object AppSettings {
         )
 
     fun setPageDirection(context: Context, direction: PageDirection) {
-        preferences(context).edit().putString(KEY_PAGE_DIRECTION, direction.name).apply()
+        preferences(context).edit { putString(KEY_PAGE_DIRECTION, direction.name) }
     }
 
     /**
