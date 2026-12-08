@@ -500,7 +500,7 @@ plain Kotlin so unit tests can read them without an Android context.
 - 🐘 Gradle 9.8.2
 - 🧩 The official prebuilt MuPDF AAR `com.artifex.mupdf:fitz:1.28.5` is resolved
   from `https://maven.ghostscript.com`.
-- 🔧 qpdf 12.4.2 is linked statically; the stripped JNI libraries are committed,
+- 🔧 qpdf 12.4.3 is linked statically; the stripped JNI libraries are committed,
   so the Android NDK is only needed when rebuilding them.
 
 ```bash
