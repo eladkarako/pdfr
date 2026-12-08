@@ -66,6 +66,11 @@ object DocumentStore {
             }
         }.getOrNull()
 
+        // DocumentsProvider is the common case; skip the MediaStore query when
+        // it already answered, because each query is a binder round-trip to the
+        // provider and startup should not pay for a fallback it does not need.
+        normaliseTimestamp(fromDocuments)?.let { return it }
+
         val fromMediaStore = runCatching {
             context.contentResolver.query(
                 uri,
@@ -78,7 +83,7 @@ object DocumentStore {
             }
         }.getOrNull()
 
-        return normaliseTimestamp(fromDocuments) ?: normaliseTimestamp(fromMediaStore)
+        return normaliseTimestamp(fromMediaStore)
     }
 
     fun sourceCreated(context: Context, uri: Uri): Long? {
