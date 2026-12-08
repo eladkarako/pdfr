@@ -99,12 +99,15 @@ This is the honest state at the time these notes were written. Keep it current.
 | Product-side D-pad fix | **Done.** TV fields hide the IME on focus and show it on Centre/Enter; Up/Down move the focus on every device. |
 | Cache-cleanup race | **Fixed.** `open()` joins the startup cleanup before importing, an import only removes entries that existed when it started, and `ensureActive()` stops a cancelled import before it deletes. |
 | Threading | **Migrated.** `MuPdf` and `Qpdf` use `newSingleThreadContext` dispatchers; `Exit` and the D-pad keyboard hide use coroutine `delay`; the remaining `Handler`/`Thread`/`Executor` sites are gone. |
-| Main-thread moves | Saved-path `isFile` stat on IO, plain-text line split on the MuPDF dispatcher, display name/MIME/timestamps on IO, `DocumentStore.cleanup` takes a keep-set. |
+| Main-thread moves | Saved-path `isFile` stat on IO, plain-text decode on IO and line split on Default (both off the MuPDF thread), sidecar read before the reflow's native block, display name/MIME/timestamps on IO, `DocumentStore.cleanup` takes a keep-set. A cancelled open now closes the native document it had already opened. |
+| Lint | **Green, zero errors.** `:app:lintDebug` caught the PNG `tIME` `java.time` crash on API 24-25; `MissingTranslation` is disabled because `TranslationResourcesTest` covers it more precisely. Accepted warnings are listed in `tools/README.md`. |
+| Plurals | **Fixed.** Hebrew gained its `two` form, Russian `few`/`many`, Arabic `zero`/`two`/`few`/`many`; Japanese, Korean and the two Chinese folders dropped the unreachable `one` entry. |
+| App bundles | **Language splits disabled** (`bundle { language { enableSplit = false } }`), so the runtime language switch can always resolve the chosen language. The launcher icon also has a monochrome layer for Android 13 themed icons. |
 | Logging | **Added.** `Logs.kt` writes to logcat under `PDFr`; the previously silent catches (MuPDF cleanup, qpdf rewrite, convert/save/metadata) log before showing the short message. |
 | UI-test waits | **Centralised.** `TestWait.until/value/stable` replaced the hand-rolled deadline loops in the three UI suites. |
 | Node tooling refactor | `tools/lib/adb.js` added; `lib/ui.js`, `tv-remote.js`, `capture-promo.js` and `open-fixture.js` use it. `tools/lib/diagnostics.js` + `device-probe.js` added with a device-free self-test. |
 | `manual-testing.bat` entries 20 and 21 | Wired: 20 = TV remote, 21 = device probe. |
-| Commits | Nothing pushed. `26.11.30` work is committed on top of `a7edf66`. Still open: extracting the standalone dialogs out of `ReaderApp.kt` and a `DocumentSession` for the `load()` generation counter (deliberately deferred; both are large, low-risk-payoff refactors). |
+| Commits | Nothing pushed. `26.12.7` work is committed on top of `26.11.30`. Still open: extracting the standalone dialogs out of `ReaderApp.kt` and a `DocumentSession` for the `load()` generation counter (deliberately deferred; both are large, low-risk-payoff refactors). |
 
 ---
 

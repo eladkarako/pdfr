@@ -350,6 +350,30 @@ Result: `:app:testDebugUnitTest` runs from the repository root,
 `build\app\reports\tests\testDebugUnitTest\index.html` holds the report, and the
 script exits non-zero on a failure.
 
+### Android lint (`gradlew :app:lintDebug`)
+
+Not wrapped by a script because it needs no arguments. It checks the debug
+variant and fails on errors.
+
+```bat
+cmd /c "gradlew.bat :app:lintDebug --console=plain"
+```
+
+Current state: zero errors. `MissingTranslation` is disabled in
+`app/build.gradle.kts` because `TranslationResourcesTest` already fails the
+build when a full translation misses a base string, and it understands that
+`values-en-rGB`, `values-fr-rCA` and `values-b+es+419` are deliberate partial
+overlays; lint reports every base string as missing in `en` because of the
+British overlay alone.
+
+The remaining warnings are accepted: en-dash typography in the translations, the
+`many` quantity for Spanish/French/Portuguese (it only applies past a million
+pages), two strings that could be plurals, newer Gradle/dependency versions, the
+API-33-only `localeConfig` attribute, the `values-iw`/`he` alias, and the two
+Compose dialog-height reads that use `screenHeightDp` instead of the window
+container size. `res/xml/network_security_config.xml` carries a `tools:ignore`
+with its rationale instead of leaving two blanket warnings.
+
 ### `run-instrumented-tests.bat [class] [--start-emulator]`
 
 Builds the app and test APKs, installs both, and runs `AndroidJUnitRunner` on
