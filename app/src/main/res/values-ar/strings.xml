@@ -244,7 +244,11 @@
     <string name="convert_done">تم التحويل إلى PDF.</string>
     <string name="convert_failed">تعذّر إنشاء PDF.</string>
     <plurals name="convert_selected">
+        <item quantity="zero">لا يتضمن أي صفحات</item>
         <item quantity="one">يتضمن %1$d صفحة</item>
+        <item quantity="two">يتضمن صفحتين</item>
+        <item quantity="few">يتضمن %1$d صفحات</item>
+        <item quantity="many">يتضمن %1$d صفحة</item>
         <item quantity="other">يتضمن %1$d صفحة</item>
     </plurals>
     <string name="page_error_empty">أدخل أرقام الصفحات، مثل 1-3,7,9,3.</string>

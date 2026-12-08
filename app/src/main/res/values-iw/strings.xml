@@ -30,6 +30,7 @@
     <string name="page_count">עמודים</string>
     <plurals name="page_count_value">
         <item quantity="one">%1$d עמוד</item>
+        <item quantity="two">שני עמודים</item>
         <item quantity="other">%1$d עמודים</item>
     </plurals>
     <string name="page_first">עמוד ראשון</string>
@@ -166,6 +167,7 @@
     <string name="reorder_done">נוצר PDF מסודר מחדש.</string>
     <plurals name="reorder_selected">
         <item quantity="one">שומר %1$d עמוד</item>
+        <item quantity="two">שומר שני עמודים</item>
         <item quantity="other">שומר %1$d עמודים</item>
     </plurals>
 
@@ -177,6 +179,7 @@
     <string name="rotate_done">נוצר PDF מסובב.</string>
     <plurals name="rotate_selected">
         <item quantity="one">מסובב %1$d עמוד</item>
+        <item quantity="two">מסובב שני עמודים</item>
         <item quantity="other">מסובב %1$d עמודים</item>
     </plurals>
 
@@ -195,6 +198,7 @@
     <string name="page_size_done">נוצר PDF עם גודל העמוד החדש.</string>
     <plurals name="page_size_selected">
         <item quantity="one">משנה גודל של %1$d עמוד</item>
+        <item quantity="two">משנה גודל של שני עמודים</item>
         <item quantity="other">משנה גודל של %1$d עמודים</item>
     </plurals>
 
@@ -229,6 +233,7 @@
     <string name="convert_failed">לא ניתן ליצור PDF.</string>
     <plurals name="convert_selected">
         <item quantity="one">כולל %1$d עמוד</item>
+        <item quantity="two">כולל שני עמודים</item>
         <item quantity="other">כולל %1$d עמודים</item>
     </plurals>
     <string name="page_error_empty">הזינו מספרי עמודים, לדוגמה 1-3,7,9,3.</string>

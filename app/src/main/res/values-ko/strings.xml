@@ -29,7 +29,6 @@
     <string name="document_format">형식</string>
     <string name="page_count">페이지</string>
     <plurals name="page_count_value">
-        <item quantity="one">%1$d페이지</item>
         <item quantity="other">%1$d페이지</item>
     </plurals>
     <string name="page_first">첫 페이지</string>
@@ -165,7 +164,6 @@
     <string name="rewrite_replace_note">새 PDF가 현재 문서를 대체합니다. 원본으로 돌아가려면 다시 여세요.</string>
     <string name="reorder_done">순서를 변경한 PDF를 만들었습니다.</string>
     <plurals name="reorder_selected">
-        <item quantity="one">%1$d페이지 유지 중</item>
         <item quantity="other">%1$d페이지 유지 중</item>
     </plurals>
 
@@ -176,7 +174,6 @@
     <string name="rotate_apply">회전</string>
     <string name="rotate_done">회전한 PDF를 만들었습니다.</string>
     <plurals name="rotate_selected">
-        <item quantity="one">%1$d페이지 회전 중</item>
         <item quantity="other">%1$d페이지 회전 중</item>
     </plurals>
 
@@ -194,7 +191,6 @@
     <string name="page_size_reset">현재 크기로 재설정</string>
     <string name="page_size_done">새 페이지 크기로 PDF를 만들었습니다.</string>
     <plurals name="page_size_selected">
-        <item quantity="one">%1$d페이지 크기 조정 중</item>
         <item quantity="other">%1$d페이지 크기 조정 중</item>
     </plurals>
 
@@ -228,7 +224,6 @@
     <string name="convert_done">PDF로 변환했습니다.</string>
     <string name="convert_failed">PDF를 만들 수 없습니다.</string>
     <plurals name="convert_selected">
-        <item quantity="one">%1$d페이지 포함</item>
         <item quantity="other">%1$d페이지 포함</item>
     </plurals>
     <string name="page_error_empty">페이지 번호를 입력하세요(예: 1-3,7,9,3).</string>

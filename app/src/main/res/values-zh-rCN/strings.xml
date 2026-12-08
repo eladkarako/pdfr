@@ -29,7 +29,6 @@
     <string name="document_format">格式</string>
     <string name="page_count">页数</string>
     <plurals name="page_count_value">
-        <item quantity="one">%1$d 页</item>
         <item quantity="other">%1$d 页</item>
     </plurals>
     <string name="page_first">第一页</string>
@@ -165,7 +164,6 @@
     <string name="rewrite_replace_note">新 PDF 将替换当前文档。要返回原始文件，请重新打开它。</string>
     <string name="reorder_done">已创建重新排列的 PDF。</string>
     <plurals name="reorder_selected">
-        <item quantity="one">保留 %1$d 页</item>
         <item quantity="other">保留 %1$d 页</item>
     </plurals>
 
@@ -176,7 +174,6 @@
     <string name="rotate_apply">旋转</string>
     <string name="rotate_done">已创建旋转后的 PDF。</string>
     <plurals name="rotate_selected">
-        <item quantity="one">正在旋转 %1$d 页</item>
         <item quantity="other">正在旋转 %1$d 页</item>
     </plurals>
 
@@ -194,7 +191,6 @@
     <string name="page_size_reset">恢复为当前大小</string>
     <string name="page_size_done">已创建具有新页面大小的 PDF。</string>
     <plurals name="page_size_selected">
-        <item quantity="one">正在调整 %1$d 页的大小</item>
         <item quantity="other">正在调整 %1$d 页的大小</item>
     </plurals>
 
@@ -228,7 +224,6 @@
     <string name="convert_done">已转换为 PDF。</string>
     <string name="convert_failed">无法创建 PDF。</string>
     <plurals name="convert_selected">
-        <item quantity="one">包含 %1$d 页</item>
         <item quantity="other">包含 %1$d 页</item>
     </plurals>
     <string name="page_error_empty">请输入页码，例如 1-3,7,9,3。</string>

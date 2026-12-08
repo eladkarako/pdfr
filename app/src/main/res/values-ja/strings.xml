@@ -29,7 +29,6 @@
     <string name="document_format">形式</string>
     <string name="page_count">ページ</string>
     <plurals name="page_count_value">
-        <item quantity="one">%1$d ページ</item>
         <item quantity="other">%1$d ページ</item>
     </plurals>
     <string name="page_first">最初のページ</string>
@@ -165,7 +164,6 @@
     <string name="rewrite_replace_note">新しいPDFが現在のドキュメントを置き換えます。元に戻すには、もう一度開いてください。</string>
     <string name="reorder_done">並べ替えたPDFを作成しました。</string>
     <plurals name="reorder_selected">
-        <item quantity="one">%1$d ページを保持</item>
         <item quantity="other">%1$d ページを保持</item>
     </plurals>
 
@@ -176,7 +174,6 @@
     <string name="rotate_apply">回転</string>
     <string name="rotate_done">回転したPDFを作成しました。</string>
     <plurals name="rotate_selected">
-        <item quantity="one">%1$d ページを回転中</item>
         <item quantity="other">%1$d ページを回転中</item>
     </plurals>
 
@@ -194,7 +191,6 @@
     <string name="page_size_reset">現在のサイズに戻す</string>
     <string name="page_size_done">新しいページサイズのPDFを作成しました。</string>
     <plurals name="page_size_selected">
-        <item quantity="one">%1$d ページのサイズを変更中</item>
         <item quantity="other">%1$d ページのサイズを変更中</item>
     </plurals>
 
@@ -228,7 +224,6 @@
     <string name="convert_done">PDF に変換しました。</string>
     <string name="convert_failed">PDF を作成できませんでした。</string>
     <plurals name="convert_selected">
-        <item quantity="one">%1$d ページを含む</item>
         <item quantity="other">%1$d ページを含む</item>
     </plurals>
     <string name="page_error_empty">ページ番号を入力してください（例: 1-3,7,9,3）。</string>
