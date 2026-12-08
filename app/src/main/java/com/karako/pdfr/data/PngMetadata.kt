@@ -2,9 +2,7 @@ package com.karako.pdfr.data
 
 import java.io.ByteArrayOutputStream
 import java.io.File
-import java.time.Instant
-import java.time.LocalDateTime
-import java.time.ZoneOffset
+import java.util.Calendar
 import java.util.TimeZone
 import java.util.zip.CRC32
 import java.util.zip.Inflater
@@ -95,25 +93,26 @@ object PngMetadata {
                     val second = bytes[dataStart + 6].toInt() and 0xFF
                     // tIME is stored in UTC, but the editor shows local time so
                     // that a value written from the editor reads back unchanged.
-                    val local = runCatching {
-                        LocalDateTime.of(year, month, day, hour, minute, second)
-                            .toInstant(ZoneOffset.UTC)
-                            .atZone(timeZone.toZoneId())
-                            .toLocalDateTime()
-                    }.getOrNull() ?: LocalDateTime.of(
-                        year, month, day, hour, minute, second
-                    )
+                    // Calendar keeps this working on API 24-25, where java.time
+                    // needs desugaring. A malformed chunk falls back to the raw
+                    // values (leniently) instead of aborting the whole read.
+                    val local = utcToLocal(
+                        year, month, day, hour, minute, second, timeZone,
+                    ) ?: Calendar.getInstance(timeZone).apply {
+                        clear()
+                        set(year, month - 1, day, hour, minute, second)
+                    }
                     fields += MetadataField(
                         TIME_KEY,
                         String.format(
                             java.util.Locale.US,
                             "%04d-%02d-%02dT%02d:%02d:%02d",
-                            local.year,
-                            local.monthValue,
-                            local.dayOfMonth,
-                            local.hour,
-                            local.minute,
-                            local.second,
+                            local.get(Calendar.YEAR),
+                            local.get(Calendar.MONTH) + 1,
+                            local.get(Calendar.DAY_OF_MONTH),
+                            local.get(Calendar.HOUR_OF_DAY),
+                            local.get(Calendar.MINUTE),
+                            local.get(Calendar.SECOND),
                         ),
                         MetadataValueKind.DATE_TIME,
                     )
@@ -123,6 +122,28 @@ object PngMetadata {
         }
         return fields
     }
+
+    /**
+     * Converts a UTC [Calendar] field set to the device's local time zone.
+     * Returns null when the chunk holds an impossible date, so the caller can
+     * fall back to its raw values instead of failing the whole read.
+     */
+    private fun utcToLocal(
+        year: Int,
+        month: Int,
+        day: Int,
+        hour: Int,
+        minute: Int,
+        second: Int,
+        timeZone: TimeZone,
+    ): Calendar? = runCatching {
+        val utc = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
+            isLenient = false
+            clear()
+            set(year, month - 1, day, hour, minute, second)
+        }
+        Calendar.getInstance(timeZone).apply { timeInMillis = utc.timeInMillis }
+    }.getOrNull()
 
     /** Applies the `png:` fields, returning false when the file is not a PNG. */
     fun write(
@@ -280,15 +301,18 @@ object PngMetadata {
 
         "tIME" -> {
             val millis = DocumentDates.parseFlexible(value, timeZone) ?: return null
-            val date = Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC)
+            val date = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
+                timeInMillis = millis
+            }
             ByteArrayOutputStream().apply {
-                write((date.year shr 8) and 0xFF)
-                write(date.year and 0xFF)
-                write(date.monthValue)
-                write(date.dayOfMonth)
-                write(date.hour)
-                write(date.minute)
-                write(date.second)
+                val year = date.get(Calendar.YEAR)
+                write((year shr 8) and 0xFF)
+                write(year and 0xFF)
+                write(date.get(Calendar.MONTH) + 1)
+                write(date.get(Calendar.DAY_OF_MONTH))
+                write(date.get(Calendar.HOUR_OF_DAY))
+                write(date.get(Calendar.MINUTE))
+                write(date.get(Calendar.SECOND))
             }.toByteArray()
         }
 
