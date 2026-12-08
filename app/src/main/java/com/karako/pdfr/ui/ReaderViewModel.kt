@@ -245,8 +245,15 @@ class ReaderViewModel(
         val document: MuPdfDocument,
         val info: DocumentInfo,
         val plainText: String?,
-        /** [plainText] already split into lines, built on the MuPDF thread. */
+        /** [plainText] already split into lines, off the main thread. */
         val plainTextLines: List<String>,
+        val layout: LayoutSpec?,
+    )
+
+    /** Native half of [openPrepared], before the plain text is decoded. */
+    private data class PreparedDocument(
+        val document: MuPdfDocument,
+        val info: DocumentInfo,
         val layout: LayoutSpec?,
     )
 
@@ -617,37 +624,65 @@ class ReaderViewModel(
         password: String?,
         mimeType: String,
         sidecar: Map<String, String>?,
-    ): OpenedDocument = withContext(MuPdf.dispatcher) {
-        val doc = MuPdfDocument.open(
-            file = file,
-            displayName = displayName,
-            password = password,
-            mimeType = mimeType,
-            iccProfileLabel = iccProfileLabel,
-        )
-        try {
-            var appliedLayout: LayoutSpec? = null
-            if (doc.isReflowable) {
-                doc.applyReaderStyle(monospace)
-                val spec = layoutSpec(viewport ?: defaultViewport())
-                if (doc.layout(spec.widthPt, spec.heightPt, spec.em)) {
-                    appliedLayout = spec
+    ): OpenedDocument {
+        val prepared = withContext(MuPdf.dispatcher) {
+            val doc = MuPdfDocument.open(
+                file = file,
+                displayName = displayName,
+                password = password,
+                mimeType = mimeType,
+                iccProfileLabel = iccProfileLabel,
+            )
+            try {
+                var appliedLayout: LayoutSpec? = null
+                if (doc.isReflowable) {
+                    doc.applyReaderStyle(monospace)
+                    val spec = layoutSpec(viewport ?: defaultViewport())
+                    if (doc.layout(spec.widthPt, spec.heightPt, spec.em)) {
+                        appliedLayout = spec
+                    }
                 }
+                val documentInfo = DocumentMetadataDraft.applySidecar(doc.info(), sidecar)
+                if (documentInfo.pageCount <= 0) {
+                    throw IOException(
+                        localizedString(R.string.error_no_pages),
+                    )
+                }
+                PreparedDocument(doc, documentInfo, appliedLayout)
+            } catch (t: Throwable) {
+                runCatching { doc.close() }
+                throw t
             }
-            val documentInfo = DocumentMetadataDraft.applySidecar(doc.info(), sidecar)
-            if (documentInfo.pageCount <= 0) {
-                throw IOException(
-                    localizedString(R.string.error_no_pages),
-                )
+        }
+
+        // Decoding and splitting a large text file are plain IO/CPU work, not
+        // MuPDF work. Keeping them off the native thread lets the document that
+        // is still on screen keep rendering while the replacement is prepared,
+        // and the split no longer shares the serialized native dispatcher.
+        return try {
+            val text = if (prepared.document.isPlainText) {
+                withContext(Dispatchers.IO) { PlainText.read(file) }
+            } else {
+                null
             }
-            val text = if (doc.isPlainText) PlainText.read(file) else null
-            // Split here, on the MuPDF thread: the reader composes the lines
-            // straight into a lazy list, and splitting a multi-megabyte file on
-            // the main thread is a visible first-frame hitch.
-            val lines = text?.let(PlainText::lines).orEmpty()
-            OpenedDocument(doc, documentInfo, text, lines, appliedLayout)
+            val lines = if (text != null) {
+                withContext(Dispatchers.Default) { PlainText.lines(text) }
+            } else {
+                emptyList()
+            }
+            OpenedDocument(
+                document = prepared.document,
+                info = prepared.info,
+                plainText = text,
+                plainTextLines = lines,
+                layout = prepared.layout,
+            )
         } catch (t: Throwable) {
-            runCatching { doc.close() }
+            // A cancellation while decoding would otherwise leave the opened
+            // native document without an owner.
+            withContext(NonCancellable + MuPdf.dispatcher) {
+                runCatching { prepared.document.close() }
+            }
             throw t
         }
     }
@@ -951,6 +986,12 @@ class ReaderViewModel(
         layoutJob = viewModelScope.launch {
             delay(ReaderConfig.REFLOW_DEBOUNCE_MS)
 
+            // Read the sidecar before taking the MuPDF thread. The native
+            // dispatcher is serialized, so a disk read inside it would stall
+            // every queued render; doing it first also keeps the block below
+            // free of suspension points that could let another task close the
+            // document half-way through.
+            val sidecar = withContext(Dispatchers.IO) { MetadataSidecar.read(doc.file) }
             val result = withContext(MuPdf.dispatcher) {
                 val mark = doc.makeBookmark(currentPage)
                 doc.applyReaderStyle(monospace)
@@ -963,10 +1004,7 @@ class ReaderViewModel(
                 LayoutResult(
                     page = page,
                     pageCount = doc.countPages(),
-                    info = DocumentMetadataDraft.applySidecar(
-                        doc.info(),
-                        MetadataSidecar.read(doc.file),
-                    ),
+                    info = DocumentMetadataDraft.applySidecar(doc.info(), sidecar),
                 )
             } ?: return@launch
 
