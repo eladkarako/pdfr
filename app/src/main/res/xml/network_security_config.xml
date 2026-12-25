@@ -1,5 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- PDFr removes the INTERNET permission, so this configuration only exists so
+<?xml version="1.0" encoding="utf-8"?><!-- PDFr removes the INTERNET permission, so this configuration only exists so
      an inspector can see that the app makes no request at all, even when it
      opens an HTML file. The permissive anchors are deliberate for that local
      inspection; nothing is ever fetched over the network. -->

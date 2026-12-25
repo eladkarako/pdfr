@@ -187,7 +187,10 @@ private fun LanguageCombo(
                         leadingIcon = {
                             // A fixed slot for every row keeps the caption columns
                             // aligned whether or not this row is the current one.
-                            Box(Modifier.size(dimensionResource(R.dimen.settings_icon_size)), contentAlignment = Alignment.Center) {
+                            Box(
+                                Modifier.size(dimensionResource(R.dimen.settings_icon_size)),
+                                contentAlignment = Alignment.Center
+                            ) {
                                 if (language.tag == selected.tag) {
                                     Icon(
                                         painter = painterResource(R.drawable.ic_check),
@@ -244,7 +247,10 @@ private fun DirectionCombo(
                         if (direction != selected) onSelect(direction)
                     },
                     leadingIcon = {
-                        Box(Modifier.size(dimensionResource(R.dimen.settings_icon_size)), contentAlignment = Alignment.Center) {
+                        Box(
+                            Modifier.size(dimensionResource(R.dimen.settings_icon_size)),
+                            contentAlignment = Alignment.Center
+                        ) {
                             if (direction == selected) {
                                 Icon(
                                     painter = painterResource(R.drawable.ic_check),
