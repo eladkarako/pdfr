@@ -40,10 +40,20 @@
 <br/>
 <hr/>
 
-<details><summary><h2>📱 screenshots</h2></summary>
+<details><summary><h2>📱 10 screenshots, and the features</h2></summary>
 
-> The screenshots are being refreshed. The old captures were removed from this
-> page on purpose; fresh ones will be added under `resources/` and linked here.
+<img src="resources/screenshots/1.png"  />
+<img src="resources/screenshots/2.png"  />
+<img src="resources/screenshots/3.png"  />
+<img src="resources/screenshots/4.png"  />
+<img src="resources/screenshots/5.png"  />
+<img src="resources/screenshots/6.png"  />
+<img src="resources/screenshots/7.png"  />
+<img src="resources/screenshots/8.png"  />
+<img src="resources/screenshots/9.png"  />
+<img src="resources/screenshots/10.png" />
+
+<hr/>
 
 ### classic buttons (like in Windows 98)
 
