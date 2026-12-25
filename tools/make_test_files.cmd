@@ -6,7 +6,7 @@ goto :MAIN
 
 ::-------------------------------------------------------------------------------------------------------------
 :DOWNLOAD_QPDF
-  set "URL=https://github.com/qpdf/qpdf/releases/download/v12.4.2/qpdf-12.4.2-msvc64.zip"
+  set "URL=https://github.com/qpdf/qpdf/releases/download/v12.4.4/qpdf-12.4.4-msvc64.zip"
   call "curl.exe" --location-trusted --anyauth --output-dir "%CD%" --output "qpdf-msvc64.zip" --url "%URL%"
   set "EXIT_CODE=%ErrorLevel%"
   if ["%EXIT_CODE%"] neq ["0"] (

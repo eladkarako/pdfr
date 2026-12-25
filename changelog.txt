@@ -1,3 +1,6 @@
+26.12.25
+* upgrading android native libs, libjpeg-turbo to 3.2.2 and qpdf to 12.4.4 (https://github.com/qpdf/qpdf/releases/tag/v12.4.4) it was tricky so I had to upgrade the downloading script (I build the libs. on demand and shamelessly commit them to the git tree) to support latest, basically `pdfr/tools - node build-qpdf-android.js -Abis armeabi-v7a,arm64-v8a,x86,x86_64 -clean` (if you don't specify `-clean` it will show you something like this `CMake Error: The source "D:/desktop/pdfr/build/qpdf/src/libjpeg-turbo-3.2.2/CMakeLists.txt" does not match the source "D:/desktop/pdfr/build/qpdf/src/libjpeg-turbo-3.2.1/CMakeLists.txt" used to generate cache.  Re-run cmake with a different source directory. [PDFr] ERROR: configure libjpeg-turbo (armeabi-v7a)try...` that's fine.. just add `-clean` .
+
 26.12.7
 * `:app:lintDebug` now finishes with zero errors. The whole-project check for missing translations is off because `TranslationResourcesTest` enforces the same rule and understands the regional overlays; the accepted warnings are listed in `tools/README.md`. (3bc7707, fb22c23)
 * every shipped language now words a count correctly: Hebrew gained its dual form, Russian `few`/`many`, Arabic `zero`/`two`/`few`/`many`, and Japanese, Korean and both Chinese folders dropped the `one` entry that their plural rules never select. (d6a9cc3)

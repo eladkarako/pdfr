@@ -4,9 +4,10 @@
 /**
  * Builds the static qpdf JNI bridge for Android and refreshes app/src/main/jniLibs.
  *
- * Downloads qpdf and libjpeg-turbo, builds both as static libraries for each
- * requested Android ABI with the NDK, links app/src/main/cpp/qpdf_jni.cpp,
- * strips the result and copies it to app/src/main/jniLibs/<abi>/.
+ * Downloads the newest qpdf and libjpeg-turbo releases, builds both as static
+ * libraries for each requested Android ABI with the NDK, links
+ * app/src/main/cpp/qpdf_jni.cpp, strips the result and copies it to
+ * app/src/main/jniLibs/<abi>/.
  *
  * The checked-in libraries are enough for a normal Gradle build. Run this
  * script only after changing qpdf_jni.cpp, upgrading qpdf/libjpeg-turbo, or
@@ -113,6 +114,50 @@ function download(url, destination, skipDownload) {
     if (result.status !== 0) throw new Error(`download failed: ${url}`);
 }
 
+/**
+ * Versions used when the newest release cannot be resolved. They are the
+ * newest releases that were built and tested when this script last changed,
+ * so an offline or rate-limited run still has a known-good source.
+ */
+const PINNED_QPDF_VERSION = '12.4.4';
+const PINNED_JPEG_VERSION = '3.2.2';
+
+/**
+ * Resolves a plain version from the repository's newest stable GitHub release.
+ * Falls back to [fallback] when GitHub is unreachable or the tag is not a
+ * plain `x.y.z`, rather than failing an otherwise valid offline build.
+ */
+function latestRelease(repository, fallback) {
+    const curl = isWindows() ? 'curl.exe' : 'curl';
+    step(`Looking up the newest ${repository} release`);
+    const headers = ['-H', 'Accept: application/vnd.github+json'];
+    if (process.env.GITHUB_TOKEN) {
+        headers.push('-H', `Authorization: Bearer ${process.env.GITHUB_TOKEN}`);
+    }
+    const result = run(
+        curl,
+        ['-fsSL', ...headers, `https://api.github.com/repos/${repository}/releases/latest`],
+        { allowFailure: true },
+    );
+    if (result.status !== 0) {
+        step(`GitHub is unreachable; using the pinned ${repository} version ${fallback}`);
+        return fallback;
+    }
+    let tag = '';
+    try {
+        tag = String(JSON.parse(result.stdout).tag_name || '');
+    } catch {
+        tag = '';
+    }
+    const version = tag.replace(/^v/, '');
+    if (!/^\d+(\.\d+)*$/.test(version)) {
+        step(`Unexpected ${repository} tag "${tag}"; using ${fallback}`);
+        return fallback;
+    }
+    step(`Newest ${repository}: ${version}`);
+    return version;
+}
+
 function prepareSources(work, options) {
     const src = path.join(work, 'src');
     ensureDir(src);
@@ -162,8 +207,8 @@ async function invokeBuild(cmake, args, what) {
 runMain(async () => {
     const options = parseCli(process.argv.slice(2), {
         Abis: { type: 'list', default: ['armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64'] },
-        QpdfVersion: { type: 'string', default: '12.4.2' },
-        JpegVersion: { type: 'string', default: '3.2.1' },
+        QpdfVersion: { type: 'string', default: 'latest' },
+        JpegVersion: { type: 'string', default: 'latest' },
         AndroidPlatform: { type: 'string', default: 'android-24' },
         Ndk: { type: 'string', default: process.env.ANDROID_NDK_ROOT || '' },
         Sdk: { type: 'string', default: process.env.ANDROID_SDK_ROOT || process.env.ANDROID_HOME || '' },
@@ -183,9 +228,15 @@ runMain(async () => {
     const ndk = findNdk(sdk, options.Ndk);
     const cmake = findCMake(sdk);
     const strip = getNdkTool(ndk, 'llvm-strip.exe');
+    const qpdfVersion = options.QpdfVersion.toLowerCase() === 'latest'
+        ? latestRelease('qpdf/qpdf', PINNED_QPDF_VERSION)
+        : options.QpdfVersion;
+    const jpegVersion = options.JpegVersion.toLowerCase() === 'latest'
+        ? latestRelease('libjpeg-turbo/libjpeg-turbo', PINNED_JPEG_VERSION)
+        : options.JpegVersion;
     const sources = prepareSources(work, {
-        qpdfVersion: options.QpdfVersion,
-        jpegVersion: options.JpegVersion,
+        qpdfVersion,
+        jpegVersion,
         skipDownload: options.SkipDownload,
     });
 

@@ -319,17 +319,26 @@ node tools\build-qpdf-android.js -Abis arm64-v8a -Clean
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `-Abis` | all four | `armeabi-v7a`, `arm64-v8a`, `x86`, `x86_64` |
-| `-QpdfVersion` | `12.4.2` | qpdf source release |
-| `-JpegVersion` | `3.2.1` | libjpeg-turbo source release |
+| `-QpdfVersion` | `latest` | qpdf source release; `latest` asks the GitHub releases API |
+| `-JpegVersion` | `latest` | libjpeg-turbo source release; same lookup |
 | `-AndroidPlatform` | `android-24` | minimum API used by the NDK build |
 | `-Ndk` | `ANDROID_NDK_ROOT` | NDK location |
 | `-Sdk` | `ANDROID_SDK_ROOT` / `ANDROID_HOME` | SDK location |
 | `-Clean` | off | rebuild the work tree from scratch |
 | `-SkipDownload` | off | reuse the sources in `build\qpdf\src` |
 
+`latest` queries `api.github.com/repos/<owner>/<repo>/releases/latest`, ignores
+pre-releases and logs the resolved version. When GitHub is unreachable, or the
+tag is not a plain `x.y.z`, the script falls back to the version pinned in the
+script (`12.4.4` for qpdf, `3.2.2` for libjpeg-turbo) so an offline build still
+works. Export `GITHUB_TOKEN` to raise the unauthenticated API rate limit. Pass
+an explicit version, for example `-QpdfVersion 12.4.3`, to pin a build.
+
 Result: a stripped `libqpdfjni.so` per ABI in
 `app\src\main\jniLibs\<abi>\`, plus the CMake work tree under `build\qpdf\`.
 Rebuild the app afterwards; the JNI bridge is what exposes qpdf to Kotlin.
+MuPDF is not built here: the app links the `com.artifex.mupdf:fitz` AAR from
+Maven, so its version is bumped in `app/build.gradle.kts`.
 
 ## Tests
 
